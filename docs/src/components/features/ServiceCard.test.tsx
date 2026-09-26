@@ -190,6 +190,32 @@ describe('ServiceGrid', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Catalog unavailable');
   });
 
+  it('shows a refresh error while retaining service records', () => {
+    render(
+      <ServiceGrid
+        services={[createMockService({ name: 'Retained Service' })]}
+        totalCount={1}
+        error="Unable to refresh services"
+      />
+    );
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Unable to refresh services');
+    expect(screen.getByText('Retained Service')).toBeInTheDocument();
+  });
+
+  it('shows a refresh error with the filtered empty state', () => {
+    render(
+      <ServiceGrid
+        services={[]}
+        totalCount={1}
+        error="Unable to refresh services"
+      />
+    );
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Unable to refresh services');
+    expect(screen.getByText('No services match your filters')).toBeInTheDocument();
+  });
+
   it('passes callbacks to child cards', () => {
     const mockOnCardClick = jest.fn();
     const services = [createMockService({ name: 'Clickable', org: 'click', repo: 'me' })];

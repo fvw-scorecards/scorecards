@@ -67,6 +67,72 @@ test.describe('Visual styles', () => {
     await expect(page.getByText(/browser storage is unavailable/)).toBeVisible();
   });
 
+  test('keeps comparison cells aligned and mobile list actions reachable', async ({ page }, testInfo) => {
+    await page.goto('/');
+    await waitForCatalogLoad(page);
+    await page.getByRole('button', { name: 'Switch to list view' }).click();
+
+    for (const name of [/Refined catalog/, /Quality console/, /Signal matrix/]) {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await selectStyle(page, name);
+      const header = page.locator('.service-comparison-header');
+      const card = page.locator('.service-card').first();
+      expect(await card.ariaSnapshot()).toContain('Score');
+      expect(await card.ariaSnapshot()).toContain('Last updated');
+      const columns = await header.locator('span').evaluateAll((nodes) =>
+        nodes.map((node) => node.getBoundingClientRect().x)
+      );
+      const cells = await card.locator(':scope > [data-label]').evaluateAll((nodes) =>
+        nodes.map((node) => {
+          const { x } = node.getBoundingClientRect();
+          return { x };
+        })
+      );
+      expect(cells).toHaveLength(columns.length);
+      cells.forEach((cell, index) => expect(Math.abs(cell.x - columns[index])).toBeLessThan(2));
+      await testInfo.attach(`${name.source}-desktop`, {
+        body: await page.screenshot(),
+        contentType: 'image/png',
+      });
+
+      for (const width of [320, 768, 900]) {
+        await page.setViewportSize({ width, height: 900 });
+        await expect(card.getByRole('link', { name: 'View on GitHub' })).toBeVisible();
+        await expect(card.locator('[data-label="Status"]')).toBeVisible();
+        const tracks = await card.evaluate((node) => getComputedStyle(node).gridTemplateColumns.split(' '));
+        expect(tracks).toHaveLength(2);
+        await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+        if (width === 320) {
+          await testInfo.attach(`${name.source}-mobile`, {
+            body: await page.screenshot(),
+            contentType: 'image/png',
+          });
+        }
+      }
+
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.getByRole('tab', { name: 'Teams' }).click();
+      const team = page.locator('.team-card').first();
+      await expect(team).toHaveAccessibleName(/Avg Score/);
+      await expect(team).toHaveAccessibleName(/Services/);
+      await expect(team).toHaveAccessibleName(/Installed/);
+      await page.getByRole('tab', { name: 'Services' }).click();
+    }
+  });
+
+  test('mounts and allows style selection when storage access is denied', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(window, 'localStorage', {
+        get() { throw new DOMException('blocked', 'SecurityError'); },
+      });
+    });
+    await page.goto('/');
+    await waitForCatalogLoad(page);
+    await selectStyle(page, /Signal matrix/);
+    await expect(page.locator('html')).toHaveAttribute('data-visual-style', 'matrix');
+    await expect(page.locator('.service-card').first()).toBeVisible();
+  });
+
   test('distinguishes layouts and adapts the matrix without horizontal overflow', async ({ page }) => {
     await page.goto('/');
     await waitForCatalogLoad(page);

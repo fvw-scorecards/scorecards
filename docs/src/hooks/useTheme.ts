@@ -1,5 +1,5 @@
 import { STORAGE_KEYS } from '../config/constants.js';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 
 const THEME_KEY = STORAGE_KEYS.THEME;
 const THEMES = { LIGHT: 'light', DARK: 'dark' } as const;
@@ -31,6 +31,7 @@ function applyThemeToDOM(theme: Theme) {
 
 export function useTheme() {
   const [theme, setTheme] = useState<Theme>(getSavedTheme);
+  const hasManualThemeSelection = useRef(false);
 
   useEffect(() => {
     applyThemeToDOM(theme);
@@ -47,7 +48,7 @@ export function useTheme() {
         } catch {
           // Storage is optional; continue following the OS preference.
         }
-        if (!saved) {
+        if (!hasManualThemeSelection.current && !saved) {
           const newTheme = e.matches ? THEMES.DARK : THEMES.LIGHT;
           setTheme(newTheme);
         }
@@ -58,6 +59,7 @@ export function useTheme() {
   }, []);
 
   const toggleTheme = useCallback(() => {
+    hasManualThemeSelection.current = true;
     setTheme((current) => {
       const newTheme = current === THEMES.DARK ? THEMES.LIGHT : THEMES.DARK;
       try {

@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Keep comparison rows aligned and mobile actions available, preserve accessible cell labels and retained catalog data on refresh failure, and tolerate blocked storage without losing session theme choices.
+
 - Use ephemeral same-repository credentials for catalog UI/checks-hash publication and explicit pinned Pages artifact deployment; preserve domain files and document the coordinated legacy-source transition and rollback.
 - Restrict installation targets to new or explicitly adopted empty `scorecards` repositories; see the [installation contract](documentation/guides/platform-installation.md) for publication and deployment safeguards.
 - Preserve pending deployment polling, bind the installer payload to its executing checkout, and document protected release pins and source-versus-installed commit provenance.

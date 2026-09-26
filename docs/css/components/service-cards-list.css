@@ -39,7 +39,6 @@
    COLUMN 1: Service Info (Name & Org)
    ============================================== */
 .service-card--list .service-info {
-    grid-column: 1;
     min-width: 0; /* Allow text truncation */
     display: flex;
     flex-direction: column;
@@ -66,7 +65,6 @@
    COLUMN 2: Rank Badge
    ============================================== */
 .service-card--list > .rank-badge {
-    grid-column: 2;
     margin: 0;
     justify-self: center;
 }
@@ -75,7 +73,6 @@
    COLUMN 3: Badges (INSTALLED, STALE, API)
    ============================================== */
 .service-card--list .service-badges-cell {
-    grid-column: 3;
     display: flex;
     justify-content: flex-start;
     gap: var(--space-1);
@@ -86,7 +83,6 @@
    COLUMN 4: Icons (GitHub, PR, Trigger)
    ============================================== */
 .service-card--list .service-icons {
-    grid-column: 4;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -97,7 +93,6 @@
    COLUMN 5: Score Badge
    ============================================== */
 .service-card--list .service-metric-cell {
-    grid-column: 5;
     display: flex;
     justify-content: center;
 }
@@ -111,7 +106,6 @@
    COLUMN 6: Team
    ============================================== */
 .service-card--list .service-team {
-    grid-column: 6;
     margin: 0;
     white-space: nowrap;
     overflow: hidden;
@@ -119,16 +113,11 @@
     font-size: var(--text-sm);
 }
 
-/* Empty placeholder for services without team */
-.service-card--list .service-team-empty {
-    grid-column: 6;
-}
 
 /* ==============================================
    COLUMN 7: Meta (Last Updated)
    ============================================== */
 .service-card--list .service-meta {
-    grid-column: 7;
     border: none;
     margin: 0;
     padding: 0;
@@ -149,79 +138,3 @@
     transform: translateY(-2px);
 }
 
-/* ==============================================
-   RESPONSIVE - Progressive column hiding
-   ============================================== */
-
-/* Large screens: Hide meta, keep 6 columns */
-@media (max-width: 1100px) {
-    .service-card--list {
-        grid-template-columns:
-            minmax(120px, 1fr)  /* Name */
-            105px               /* Rank */
-            90px                /* Badges */
-            auto                /* Icons */
-            50px                /* Score */
-            100px;              /* Team */
-    }
-
-    .service-card--list .service-meta {
-        display: none;
-    }
-}
-
-/* Medium: Hide badges column */
-@media (max-width: 900px) {
-    .service-card--list {
-        grid-template-columns:
-            minmax(100px, 1fr)  /* Name */
-            100px               /* Rank */
-            auto                /* Icons */
-            50px                /* Score */
-            90px;               /* Team */
-    }
-
-    .service-card--list .service-badges-cell {
-        display: none;
-    }
-
-    .service-card--list > .rank-badge { grid-column: 2; }
-    .service-card--list .service-icons { grid-column: 3; }
-    .service-card--list .service-metric-cell { grid-column: 4; }
-    .service-card--list .service-team { grid-column: 5; }
-    .service-card--list .service-team-empty { grid-column: 5; }
-}
-
-/* Tablet: 2-row layout */
-@media (max-width: 768px) {
-    .service-card--list {
-        grid-template-columns: 1fr auto auto;
-        grid-template-rows: auto auto;
-        gap: var(--space-2) var(--space-3);
-    }
-
-    .service-card--list .service-info { grid-column: 1; grid-row: 1; }
-    .service-card--list > .rank-badge { grid-column: 2; grid-row: 1; }
-    .service-card--list .service-metric-cell { grid-column: 3; grid-row: 1; }
-    .service-card--list .service-team { grid-column: 1 / -1; grid-row: 2; }
-    .service-card--list .service-team-empty { grid-column: 1 / -1; grid-row: 2; }
-
-    .service-card--list .service-icons,
-    .service-card--list .service-badges-cell {
-        display: none;
-    }
-}
-
-/* Mobile: Single column */
-@media (max-width: 480px) {
-    .service-card--list {
-        grid-template-columns: 1fr;
-        gap: var(--space-3);
-    }
-
-    .service-card--list .service-info { grid-column: 1; grid-row: 1; }
-    .service-card--list > .rank-badge { grid-column: 1; grid-row: 2; justify-self: start; }
-    .service-card--list .service-metric-cell { grid-column: 1; grid-row: 3; justify-self: start; }
-    .service-card--list .service-team { grid-column: 1; grid-row: 4; }
-    .service-card--list .service-team-empty { grid-column: 1; grid-row: 4; }
-}

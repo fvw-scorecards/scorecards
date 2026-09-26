@@ -122,9 +122,13 @@ export function useWorkflowPolling(
   const [pollInterval, setPollInterval] = useState(() => {
     // Load saved interval from localStorage if storageKey provided
     if (storageKey) {
-      const saved = localStorage.getItem(storageKey);
-      if (saved !== null) {
-        return parseInt(saved, 10);
+      try {
+        const saved = localStorage.getItem(storageKey);
+        if (saved !== null) {
+          return parseInt(saved, 10);
+        }
+      } catch {
+        return initialInterval;
       }
     }
     return initialInterval;

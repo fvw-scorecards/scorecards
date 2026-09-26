@@ -173,12 +173,20 @@ const initialAuthState: AuthState = {
   user: null,
 };
 
+function getStoredDisplayMode(): DisplayMode {
+  try {
+    return (localStorage.getItem('scorecards-display-mode') as DisplayMode) || 'grid';
+  } catch {
+    return 'grid';
+  }
+}
+
 const initialUIState: UIState = {
   currentModal: null,
   activeModal: { type: null },
   checksHash: null,
   checksHashTimestamp: 0,
-  displayMode: (localStorage.getItem('scorecards-display-mode') as DisplayMode) || 'grid',
+  displayMode: getStoredDisplayMode(),
 };
 
 const initialActionsWidgetState: ActionsWidgetState = {

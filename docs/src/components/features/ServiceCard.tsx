@@ -111,6 +111,7 @@ export const ServiceCard = memo(function ServiceCard({
       data-rank={service.rank}
     >
       <div className="service-info" data-label="Service">
+        <span className="sr-only">Service</span>
         <button
           type="button"
           className="service-detail-button"
@@ -123,10 +124,12 @@ export const ServiceCard = memo(function ServiceCard({
       </div>
 
       <div className="service-rank-cell" data-label="Rank">
+        <span className="sr-only">Rank</span>
         <RankBadge rank={service.rank as RankType} />
       </div>
 
       <div className="service-badges-cell" data-label="Status">
+        <span className="sr-only">Status</span>
         <ServiceBadges
           hasApi={service.has_api}
           isStale={isStale}
@@ -135,6 +138,7 @@ export const ServiceCard = memo(function ServiceCard({
       </div>
 
       <div className="service-icons" data-label="Actions">
+        <span className="sr-only">Actions</span>
         {canTrigger && (
           <button
             type="button"
@@ -171,10 +175,12 @@ export const ServiceCard = memo(function ServiceCard({
       </div>
 
       <div className="service-metric-cell" data-label="Score">
+        <span className="sr-only">Score</span>
         <ScoreBadge score={service.score} />
       </div>
 
       <div className="service-team-cell" data-label="Team">
+        <span className="sr-only">Team</span>
         {teamName ? (
           <button
             type="button"
@@ -190,6 +196,7 @@ export const ServiceCard = memo(function ServiceCard({
       </div>
 
       <div className="service-meta" data-label="Last updated">
+        <span className="sr-only">Last updated</span>
         <span>{formatDate(service.last_updated)}</span>
         {service.installation_pr?.updated_at && (
           <span
@@ -243,40 +250,46 @@ export function ServiceGrid({
     );
   }
 
-  if (error) {
-    return (
-      <div className="catalog-state catalog-state--error" role="alert">
-        <h3>Could not load services</h3>
-        <p>{error}</p>
-      </div>
-    );
+  const errorState = error && (
+    <div className="catalog-state catalog-state--error" role="alert">
+      <h3>{totalCount === 0 ? 'Could not load services' : 'Could not refresh services'}</h3>
+      <p>{error}</p>
+    </div>
+  );
+
+  if (error && totalCount === 0) {
+    return errorState;
   }
 
   if (services.length === 0) {
     const isEmptyCatalog = totalCount === 0;
     return (
-      <div className="catalog-state empty-state">
-        <h3>
-          {isEmptyCatalog
-            ? 'No services in this catalog yet'
-            : 'No services match your filters'}
-        </h3>
-        <p>
-          {isEmptyCatalog
-            ? 'Add services to start monitoring quality across your catalog.'
-            : 'Adjust your search or clear filters to see the full catalog.'}
-        </p>
-        {!isEmptyCatalog && onClearFilters && (
-          <button type="button" className="btn-secondary" onClick={onClearFilters}>
-            Clear filters
-          </button>
-        )}
-      </div>
+      <>
+        {errorState}
+        <div className="catalog-state empty-state">
+          <h3>
+            {isEmptyCatalog
+              ? 'No services in this catalog yet'
+              : 'No services match your filters'}
+          </h3>
+          <p>
+            {isEmptyCatalog
+              ? 'Add services to start monitoring quality across your catalog.'
+              : 'Adjust your search or clear filters to see the full catalog.'}
+          </p>
+          {!isEmptyCatalog && onClearFilters && (
+            <button type="button" className="btn-secondary" onClick={onClearFilters}>
+              Clear filters
+            </button>
+          )}
+        </div>
+      </>
     );
   }
 
   return (
     <>
+      {errorState}
       <p className="matrix-adaptation-note">
         On smaller screens, each matrix row becomes a labeled card while keeping every comparison field.
       </p>

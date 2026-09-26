@@ -42,4 +42,35 @@ describe('useTheme storage failures', () => {
     expect(result.current.theme).toBe('dark');
     expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
   });
+
+  it('keeps a manually selected theme when storage writes are blocked and the OS changes', () => {
+    let changeListener: ((event: MediaQueryListEvent) => void) | undefined;
+    jest.spyOn(window, 'matchMedia').mockImplementation(
+      () =>
+        ({
+          matches: false,
+          media: '(prefers-color-scheme: dark)',
+          onchange: null,
+          addEventListener: (_type: string, listener: (event: MediaQueryListEvent) => void) => {
+            changeListener = listener;
+          },
+          removeEventListener: () => {},
+          addListener: () => {},
+          removeListener: () => {},
+          dispatchEvent: () => false,
+        }) as MediaQueryList
+    );
+    const { result } = renderHook(() => useTheme());
+    jest.spyOn(localStorage, 'setItem').mockImplementation(() => {
+      throw new DOMException('blocked', 'SecurityError');
+    });
+
+    act(() => {
+      result.current.toggleTheme();
+      changeListener?.({ matches: false } as MediaQueryListEvent);
+    });
+
+    expect(result.current.theme).toBe('dark');
+    expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
+  });
 });
