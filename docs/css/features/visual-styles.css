@@ -173,6 +173,15 @@ html[data-visual-style="refined"] .team-rank-cell {
     margin-bottom: var(--space-3);
 }
 
+html[data-visual-style="refined"] .teams-grid:not(.teams-grid--list) .team-card-header {
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+html[data-visual-style="refined"] .teams-grid:not(.teams-grid--list) .team-card-description {
+    flex-basis: 100%;
+}
+
 html[data-visual-style="refined"] .stat-card,
 html[data-visual-style="refined"] .team-card {
     box-shadow: none;
@@ -458,7 +467,7 @@ html[data-visual-style="matrix"] .controls {
     box-shadow: none;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 960px) {
     html[data-visual-style="refined"] .services-grid--list .service-comparison-header,
     html[data-visual-style="refined"] .teams-grid--list .team-comparison-header,
     html[data-visual-style="console"] .service-comparison-header,

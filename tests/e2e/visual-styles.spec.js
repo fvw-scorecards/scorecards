@@ -95,13 +95,20 @@ test.describe('Visual styles', () => {
         contentType: 'image/png',
       });
 
-      for (const width of [320, 768, 900]) {
+      for (const width of [320, 768, 900, 920, 960]) {
         await page.setViewportSize({ width, height: 900 });
         await expect(card.getByRole('link', { name: 'View on GitHub' })).toBeVisible();
         await expect(card.locator('[data-label="Status"]')).toBeVisible();
         const tracks = await card.evaluate((node) => getComputedStyle(node).gridTemplateColumns.split(' '));
         expect(tracks).toHaveLength(2);
         await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+        expect(await card.evaluate((node) => {
+          const bounds = node.getBoundingClientRect();
+          return [...node.children].every((child) => {
+            const rect = child.getBoundingClientRect();
+            return rect.left >= bounds.left && rect.right <= bounds.right;
+          });
+        })).toBe(true);
         if (width === 320) {
           await testInfo.attach(`${name.source}-mobile`, {
             body: await page.screenshot(),
@@ -117,6 +124,37 @@ test.describe('Visual styles', () => {
       await expect(team).toHaveAccessibleName(/Services/);
       await expect(team).toHaveAccessibleName(/Installed/);
       await page.getByRole('tab', { name: 'Services' }).click();
+    }
+  });
+
+  test('keeps refined team descriptions below the name and channel', async ({ page }, testInfo) => {
+    await page.goto('/');
+    await waitForCatalogLoad(page);
+    await page.getByRole('tab', { name: 'Teams' }).click();
+    const card = page.locator('.team-card').filter({ hasText: 'Platform' }).first();
+    await expect(card.locator('.team-slack')).toBeVisible();
+    await expect(card.locator('.team-card-description')).toBeVisible();
+
+    for (const width of [320, 920, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const layout = await card.evaluate((node) => {
+        const header = node.querySelector('.team-card-header').getBoundingClientRect();
+        const name = node.querySelector('.team-card-name').getBoundingClientRect();
+        const channel = node.querySelector('.team-slack').getBoundingClientRect();
+        const description = node.querySelector('.team-card-description').getBoundingClientRect();
+        return {
+          top: description.top,
+          precedingBottom: Math.max(name.bottom, channel.bottom),
+          width: description.width,
+          headerWidth: header.width,
+        };
+      });
+      expect(layout.top).toBeGreaterThanOrEqual(layout.precedingBottom);
+      expect(layout.width).toBeCloseTo(layout.headerWidth, 0);
+      await testInfo.attach(`refined-team-${width}`, {
+        body: await card.screenshot(),
+        contentType: 'image/png',
+      });
     }
   });
 
