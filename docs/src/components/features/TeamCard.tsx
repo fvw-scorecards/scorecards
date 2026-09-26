@@ -137,9 +137,7 @@ export const TeamCard = memo(function TeamCard({ team, variant = 'grid', onCardC
         <TeamStat value={Math.round(averageScore)} label="Avg Score" />
         <TeamStat value={serviceCount} label="Services" />
         <TeamStat value={installedCount} label="Installed" />
-        {staleCount > 0 && (
-          <TeamStat value={staleCount} label="Stale" warning />
-        )}
+        <TeamStat value={staleCount} label="Stale" warning={staleCount > 0} />
       </div>
 
       <RankBadgeGroup distribution={rankDistribution} className="team-card-ranks" />

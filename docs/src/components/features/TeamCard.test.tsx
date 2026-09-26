@@ -101,11 +101,6 @@ describe('TeamCard', () => {
     expect(screen.getByText('Stale')).toBeInTheDocument();
   });
 
-  it('does not render stale stat when zero', () => {
-    const team = createMockTeam({ staleCount: 0 });
-    render(<TeamCard team={team} />);
-    expect(screen.queryByText('Stale')).not.toBeInTheDocument();
-  });
 
   it('calls onCardClick when clicked', () => {
     const mockOnClick = jest.fn();

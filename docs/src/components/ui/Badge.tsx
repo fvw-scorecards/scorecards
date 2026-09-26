@@ -76,7 +76,7 @@ export function RankBadgeGroup({ distribution, className = '' }: RankBadgeGroupP
   const visibleRanks = ranks.filter((r) => distribution[r] > 0);
 
   if (visibleRanks.length === 0) {
-    return <MiniRankBadge rank="bronze" count={0} />;
+    return <MiniRankBadge rank="bronze" count={0} className={className} />;
   }
 
   return (

@@ -127,6 +127,48 @@ test.describe('Visual styles', () => {
     }
   });
 
+  test('keeps zero-service team comparison cells complete without stray rank counts', async ({ page }, testInfo) => {
+    await page.route('**/raw.githubusercontent.com/**/teams/all-teams.json*', (route) =>
+      route.fulfill({
+        json: {
+          teams: {
+            unassigned: { id: 'unassigned', name: 'Unassigned', aliases: [] },
+          },
+          count: 1,
+          generated_at: '2026-09-26T00:00:00Z',
+        },
+      })
+    );
+    await page.goto('/');
+    await waitForCatalogLoad(page);
+    await page.getByRole('tab', { name: 'Teams' }).click();
+    await page.getByRole('button', { name: 'Switch to list view' }).click();
+    const card = page.locator('.team-card').filter({ hasText: 'Unassigned' });
+
+    for (const name of [/Refined catalog/, /Quality console/, /Signal matrix/]) {
+      await selectStyle(page, name);
+      for (const width of [1440, 320]) {
+        await page.setViewportSize({ width, height: 900 });
+        const stale = card.locator('[data-label="Stale"]');
+        await expect(stale).toBeVisible();
+        await expect(stale.locator('.team-stat-value')).toHaveText('0');
+        await expect(stale).not.toHaveClass(/warning/);
+        await expect(card).toHaveAccessibleName(/0 Stale/);
+        await expect(card.locator('.mini-rank-badge')).toBeHidden();
+        if (width === 1440) {
+          const heading = await page.locator('.team-comparison-header span').last().boundingBox();
+          const value = await stale.boundingBox();
+          expect(value.x + value.width / 2).toBeGreaterThan(heading.x);
+          expect(value.x + value.width / 2).toBeLessThan(heading.x + heading.width);
+        }
+        await testInfo.attach(`${name.source}-zero-team-${width}`, {
+          body: await card.screenshot(),
+          contentType: 'image/png',
+        });
+      }
+    }
+  });
+
   test('keeps refined team descriptions below the name and channel', async ({ page }, testInfo) => {
     await page.goto('/');
     await waitForCatalogLoad(page);
