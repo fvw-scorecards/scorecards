@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 const THEME_KEY = STORAGE_KEYS.THEME;
 const THEMES = { LIGHT: 'light', DARK: 'dark' } as const;
 
-type Theme = typeof THEMES[keyof typeof THEMES];
+type Theme = (typeof THEMES)[keyof typeof THEMES];
 
 function getOSPreference(): Theme {
   if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {

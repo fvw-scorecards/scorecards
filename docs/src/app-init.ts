@@ -194,9 +194,11 @@ export async function refreshData(): Promise<{ success: boolean; usedAPI: boolea
 
     return { success: true, usedAPI };
   } catch (error) {
-    useAppStore.getState().setServicesError(
-      `Unable to refresh services: ${error instanceof Error ? error.message : String(error)}`
-    );
+    useAppStore
+      .getState()
+      .setServicesError(
+        `Unable to refresh services: ${error instanceof Error ? error.message : String(error)}`
+      );
     console.error('Error refreshing data:', error);
     showToastGlobal(
       `Failed to refresh data: ${error instanceof Error ? error.message : String(error)}`,
@@ -238,9 +240,11 @@ export async function initializeApp(): Promise<void> {
 
     // Stats are now automatically updated by React (ServicesStatsSection component)
   } catch (error) {
-    useAppStore.getState().setServicesError(
-      `Unable to load services: ${error instanceof Error ? error.message : String(error)}`
-    );
+    useAppStore
+      .getState()
+      .setServicesError(
+        `Unable to load services: ${error instanceof Error ? error.message : String(error)}`
+      );
     console.error('Error loading services:', error);
   } finally {
     useAppStore.getState().setServicesLoading(false);

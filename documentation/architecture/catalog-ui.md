@@ -101,6 +101,15 @@ Service controls keep their filter state in `filters`: rank filters (`active`), 
 
 The shared `Modal` primitive is a portalled native `<dialog>`: it uses `showModal()`, manages body scroll and focus restoration, and handles Escape and intentional backdrop clicks according to its close options.
 
+Visual composition is independent of catalog/filter state. `useVisualStyle`
+applies `data-visual-style` to the document root; supported values, the default
+and storage key are owned by `docs/src/config/constants.ts`. Both HTML entry
+points apply saved preferences before paint. Shared service/team markup is
+composed by `docs/css/features/visual-styles.css`, imported after component
+responsive rules; API Explorer adds its own composition rules. Service cells
+retain screen-reader labels, and team comparison labels are visually hidden
+rather than removed.
+
 ### Routing
 
 For hash-based route structure, legacy route handling, and static-hosting constraints, see the [Routing guide](../../docs/README.md#routing).
@@ -117,7 +126,7 @@ For the catalog build, catalog-branch publication, and GitHub Pages configuratio
 
 **Capabilities:**
 
-- **Grid display** - Responsive card grid; narrow layouts stack controls and use a single service column
+- **Display** - Shared cards and comparison rows; see [catalog appearance controls](../../README.md#catalog-ui)
 - **Search** - Real-time filtering by service name, team, description
 - **Rank filtering** - Filter by Platinum, Gold, Silver, Bronze
 - **Check filtering** - Include/exclude by specific check results
@@ -125,6 +134,12 @@ For the catalog build, catalog-branch publication, and GitHub Pages configuratio
 - **Staleness indicators** - Visual warning for outdated scorecards
 
 **Data Source:** Loads the catalog registry through [`loadServices()`](../../docs/src/api/registry.ts), including individual-entry fallback when consolidation is unavailable or empty. See the [first-service verification guide](../guides/service-installation.md#step-4-verify-the-first-service-end-to-end).
+
+`ServiceGrid` distinguishes loading, unavailable data, an empty catalog and
+filters matching no services using `services.loading`, `services.error` and
+the unfiltered count. Refresh failures retain loaded records alongside the
+error; filtered-empty states offer to clear filters. `TeamGrid` likewise uses
+the unfiltered team count to distinguish an empty catalog from no matches.
 
 ### Service Modal
 
@@ -166,10 +181,11 @@ For the catalog build, catalog-branch publication, and GitHub Pages configuratio
 
 **Location**: `components/features/SettingsModal/`
 
-**Purpose:** Configure GitHub PAT for enhanced API access
+**Purpose:** Configure catalog appearance and GitHub PAT access
 
 **Features:**
 
+- Appearance selection and reset: see [catalog appearance controls](../../README.md#catalog-ui)
 - Token validation before saving
 - Rate limit display
 - Permission scope checking
@@ -257,12 +273,13 @@ User clicks "Trigger Update"
 
 ## Custom Hooks
 
-| Hook                        | Purpose                       |
-| --------------------------- | ----------------------------- |
-| `useTheme()`                | Theme state and toggle        |
-| `useDebounce(value, delay)` | Debounced value updates       |
-| `useWorkflowPolling()`      | Workflow status polling       |
-| `useButtonState()`          | Button loading/success states |
+| Hook                        | Purpose                                              |
+| --------------------------- | ---------------------------------------------------- |
+| `useTheme()`                | Theme state and toggle                               |
+| `useVisualStyle()`          | Document-root composition and preference persistence |
+| `useDebounce(value, delay)` | Debounced value updates                              |
+| `useWorkflowPolling()`      | Workflow status polling                              |
+| `useButtonState()`          | Button loading/success states                        |
 
 ## Configuration
 

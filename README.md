@@ -40,12 +40,26 @@ The installer supports only a new or explicitly adopted empty `scorecards` repos
 
 - **Dual-view dashboard** - Switch between Services and Teams views
 - **Dark mode** - Full theme support with OS preference detection
-- **Selectable visual systems** - Choose Refined catalog, Quality console, or Signal matrix in Settings without changing catalog data or operations
+- **Selectable visual systems** - Preview catalog compositions in Settings without changing data or operations
 - **Real-time Actions widget** - Monitor GitHub Actions workflow runs live
 - **Advanced filtering** - Include/exclude by rank, API presence, staleness, or specific checks
 - **Service detail modals** - View check results, API specs, workflows, and contributors
 - **Badge generation** - Embed shields.io-compatible badges in your READMEs
 - **Optional PR-only remediation** - Deterministic corrections for eligible failed checks; see [activation policy and security prerequisites](documentation/architecture/flows/remediation-flow.md#activación-prerrequisitos-externos-obligatorios)
+
+In **Settings → Visual style**, choose **Refined catalog** (the default card
+layout, with a list option), **Quality console** (compact comparison rows), or
+**Signal matrix** (continuous, column-aligned comparisons). Console and matrix
+use comparison layouts regardless of the grid/list toggle. On narrow screens,
+comparison rows become labeled cards that retain every comparison field.
+
+Selection applies immediately and is saved only in this browser; API Explorer
+uses the saved style when opened. Light/dark theme remains independent, and
+reduced-motion preferences are respected. **Reset visual style** restores the
+default and removes the saved style without resetting filters or theme. If
+browser storage is blocked, selection/reset still applies to the current page
+and Settings warns that it could not save the change; a reload may restore an
+older saved preference or the default.
 
 ![Teams Dashboard](documentation/images/catalog-teams.png)
 

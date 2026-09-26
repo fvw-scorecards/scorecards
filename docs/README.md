@@ -79,7 +79,7 @@ The catalog uses a modern React architecture with clear separation of concerns:
 
 **Views** (`src/components/views/`)
 
-- `ServicesView.tsx` - Services grid with filtering and sorting
+- `ServicesView.tsx` - Service catalog with filtering and sorting; see [display compositions](../documentation/architecture/catalog-ui.md#state-management)
 - `TeamsView.tsx` - Teams dashboard with aggregated statistics
 
 **Features** (`src/components/features/`)

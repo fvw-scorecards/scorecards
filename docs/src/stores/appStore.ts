@@ -364,7 +364,6 @@ export const useAppStore = create<AppState>((set, get) => ({
       services: { ...state.services, loading },
     })),
 
-
   setServicesError: (error) =>
     set((state) => ({
       services: { ...state.services, error },
