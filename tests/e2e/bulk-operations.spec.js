@@ -139,7 +139,7 @@ test.describe('Actions Widget', () => {
           },
         ],
         total_count: 2,
-      }
+      },
     });
 
     await page.goto('/');
@@ -216,7 +216,7 @@ test.describe('Actions Widget', () => {
           },
         ],
         total_count: 3,
-      }
+      },
     });
 
     await page.goto('/');
@@ -300,7 +300,7 @@ test.describe('Workflow Runs Tab in Service Modal', () => {
           },
         ],
         total_count: 1,
-      }
+      },
     });
 
     await page.goto('/');
@@ -325,7 +325,12 @@ test.describe('Workflow Runs Tab in Service Modal', () => {
 
     // Verify filter buttons exist in tab
     const filterButtons = workflowsTab.locator('.widget-filters .filter-btn');
-    if (await filterButtons.first().isVisible({ timeout: 2000 }).catch(() => false)) {
+    if (
+      await filterButtons
+        .first()
+        .isVisible({ timeout: 2000 })
+        .catch(() => false)
+    ) {
       await expect(filterButtons).toHaveCount(4);
     }
 
@@ -333,7 +338,9 @@ test.describe('Workflow Runs Tab in Service Modal', () => {
     await closeServiceModal(page);
   });
 
-  test('should show configure token message when not authenticated in workflows tab', async ({ page }) => {
+  test('should show configure token message when not authenticated in workflows tab', async ({
+    page,
+  }) => {
     await mockCatalogRequests(page);
     await page.goto('/');
     await waitForCatalogLoad(page);
@@ -360,7 +367,7 @@ test.describe('Actions Widget Controls', () => {
   test('should change polling interval in actions widget', async ({ page }) => {
     await mockCatalogRequests(page);
     await mockWorkflowRuns(page, {
-      runs: { workflow_runs: [], total_count: 0 }
+      runs: { workflow_runs: [], total_count: 0 },
     });
 
     await page.goto('/');
@@ -402,7 +409,7 @@ test.describe('Actions Widget Controls', () => {
   test('should refresh workflow runs manually', async ({ page }) => {
     await mockCatalogRequests(page);
     await mockWorkflowRuns(page, {
-      runs: { workflow_runs: [], total_count: 0 }
+      runs: { workflow_runs: [], total_count: 0 },
     });
 
     await page.goto('/');

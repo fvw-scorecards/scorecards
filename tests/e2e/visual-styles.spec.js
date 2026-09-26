@@ -17,7 +17,9 @@ test.describe('Visual styles', () => {
     await mockCatalogRequests(page);
   });
 
-  test('uses native controls and persists, reloads, and resets independently from theme', async ({ page }) => {
+  test('uses native controls and persists, reloads, and resets independently from theme', async ({
+    page,
+  }) => {
     await page.goto('/');
     await waitForCatalogLoad(page);
     await page.evaluate(() => localStorage.setItem('theme', 'dark'));
@@ -31,7 +33,9 @@ test.describe('Visual styles', () => {
     await expect(page.getByRole('radio', { name: /Quality console/ })).toBeChecked();
     await expect(page.locator('html')).toHaveAttribute('data-visual-style', 'console');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-    await expect.poll(() => page.evaluate((key) => localStorage.getItem(key), STYLE_KEY)).toBe('console');
+    await expect
+      .poll(() => page.evaluate((key) => localStorage.getItem(key), STYLE_KEY))
+      .toBe('console');
 
     await page.reload();
     await waitForCatalogLoad(page);
@@ -42,10 +46,14 @@ test.describe('Visual styles', () => {
     await page.getByRole('button', { name: 'Reset visual style' }).click();
     await expect(page.getByRole('radio', { name: /Refined catalog/ })).toBeChecked();
     await expect(page.locator('html')).toHaveAttribute('data-visual-style', 'refined');
-    await expect.poll(() => page.evaluate((key) => localStorage.getItem(key), STYLE_KEY)).toBeNull();
+    await expect
+      .poll(() => page.evaluate((key) => localStorage.getItem(key), STYLE_KEY))
+      .toBeNull();
   });
 
-  test('falls back from invalid storage and keeps a blocked-storage selection for the session', async ({ page }) => {
+  test('falls back from invalid storage and keeps a blocked-storage selection for the session', async ({
+    page,
+  }) => {
     await page.addInitScript((key) => localStorage.setItem(key, 'unknown'), STYLE_KEY);
     await page.goto('/');
     await waitForCatalogLoad(page);
@@ -67,7 +75,9 @@ test.describe('Visual styles', () => {
     await expect(page.getByText(/browser storage is unavailable/)).toBeVisible();
   });
 
-  test('keeps comparison cells aligned and mobile list actions reachable', async ({ page }, testInfo) => {
+  test('keeps comparison cells aligned and mobile list actions reachable', async ({
+    page,
+  }, testInfo) => {
     await page.goto('/');
     await waitForCatalogLoad(page);
     await page.getByRole('button', { name: 'Switch to list view' }).click();
@@ -79,9 +89,9 @@ test.describe('Visual styles', () => {
       const card = page.locator('.service-card').first();
       expect(await card.ariaSnapshot()).toContain('Score');
       expect(await card.ariaSnapshot()).toContain('Last updated');
-      const columns = await header.locator('span').evaluateAll((nodes) =>
-        nodes.map((node) => node.getBoundingClientRect().x)
-      );
+      const columns = await header
+        .locator('span')
+        .evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().x));
       const cells = await card.locator(':scope > [data-label]').evaluateAll((nodes) =>
         nodes.map((node) => {
           const { x } = node.getBoundingClientRect();
@@ -99,16 +109,22 @@ test.describe('Visual styles', () => {
         await page.setViewportSize({ width, height: 900 });
         await expect(card.getByRole('link', { name: 'View on GitHub' })).toBeVisible();
         await expect(card.locator('[data-label="Status"]')).toBeVisible();
-        const tracks = await card.evaluate((node) => getComputedStyle(node).gridTemplateColumns.split(' '));
+        const tracks = await card.evaluate((node) =>
+          getComputedStyle(node).gridTemplateColumns.split(' ')
+        );
         expect(tracks).toHaveLength(2);
-        await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-        expect(await card.evaluate((node) => {
-          const bounds = node.getBoundingClientRect();
-          return [...node.children].every((child) => {
-            const rect = child.getBoundingClientRect();
-            return rect.left >= bounds.left && rect.right <= bounds.right;
-          });
-        })).toBe(true);
+        await expect
+          .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+          .toBe(true);
+        expect(
+          await card.evaluate((node) => {
+            const bounds = node.getBoundingClientRect();
+            return [...node.children].every((child) => {
+              const rect = child.getBoundingClientRect();
+              return rect.left >= bounds.left && rect.right <= bounds.right;
+            });
+          })
+        ).toBe(true);
         if (width === 320) {
           await testInfo.attach(`${name.source}-mobile`, {
             body: await page.screenshot(),
@@ -127,7 +143,9 @@ test.describe('Visual styles', () => {
     }
   });
 
-  test('keeps zero-service team comparison cells complete without stray rank counts', async ({ page }, testInfo) => {
+  test('keeps zero-service team comparison cells complete without stray rank counts', async ({
+    page,
+  }, testInfo) => {
     await page.route('**/raw.githubusercontent.com/**/teams/all-teams.json*', (route) =>
       route.fulfill({
         json: {
@@ -203,7 +221,9 @@ test.describe('Visual styles', () => {
   test('mounts and allows style selection when storage access is denied', async ({ page }) => {
     await page.addInitScript(() => {
       Object.defineProperty(window, 'localStorage', {
-        get() { throw new DOMException('blocked', 'SecurityError'); },
+        get() {
+          throw new DOMException('blocked', 'SecurityError');
+        },
       });
     });
     await page.goto('/');
@@ -213,7 +233,9 @@ test.describe('Visual styles', () => {
     await expect(page.locator('.service-card').first()).toBeVisible();
   });
 
-  test('distinguishes layouts and adapts the matrix without horizontal overflow', async ({ page }) => {
+  test('distinguishes layouts and adapts the matrix without horizontal overflow', async ({
+    page,
+  }) => {
     await page.goto('/');
     await waitForCatalogLoad(page);
 
@@ -226,22 +248,29 @@ test.describe('Visual styles', () => {
 
     for (const width of [320, 360, 390, 430, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      await expect
+        .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
+        .toBe(true);
     }
     await page.setViewportSize({ width: 390, height: 900 });
     await expect(page.locator('.matrix-adaptation-note')).toBeVisible();
-    await expect.poll(() =>
-      page.locator('[data-label="Score"]').first().evaluate((node) =>
-        getComputedStyle(node, '::before').content
+    await expect
+      .poll(() =>
+        page
+          .locator('[data-label="Score"]')
+          .first()
+          .evaluate((node) => getComputedStyle(node, '::before').content)
       )
-    ).toBe('"Score"');
+      .toBe('"Score"');
 
     const firstRecord = await page.locator('.service-card').first().boundingBox();
     expect(firstRecord).not.toBeNull();
     expect(firstRecord.y).toBeLessThan(900);
   });
 
-  test('preserves filters, detail navigation, routes, and data while switching styles', async ({ page }) => {
+  test('preserves filters, detail navigation, routes, and data while switching styles', async ({
+    page,
+  }) => {
     await page.goto('/');
     await waitForCatalogLoad(page);
     const search = page.getByRole('textbox', { name: 'Search services...' });
@@ -268,7 +297,9 @@ test.describe('Visual styles', () => {
     await waitForCatalogLoad(page);
     const search = page.getByRole('textbox', { name: 'Search services...' });
     await search.fill('no-service-can-match-this');
-    await expect(page.getByRole('heading', { name: 'No services match your filters' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'No services match your filters' })
+    ).toBeVisible();
     await page.getByRole('button', { name: 'Clear filters' }).click();
     await expect(search).toHaveValue('');
     await expect(page.locator('.service-card').first()).toBeVisible();
@@ -277,10 +308,13 @@ test.describe('Visual styles', () => {
     const catalogReleased = new Promise((resolve) => {
       releaseCatalog = resolve;
     });
-    await page.route('**/raw.githubusercontent.com/**/registry/all-services.json*', async (route) => {
-      await catalogReleased;
-      await route.fallback();
-    });
+    await page.route(
+      '**/raw.githubusercontent.com/**/registry/all-services.json*',
+      async (route) => {
+        await catalogReleased;
+        await route.fallback();
+      }
+    );
     const navigation = page.reload();
     await expect(page.getByRole('heading', { name: 'Loading services' })).toBeVisible();
     releaseCatalog();
@@ -307,7 +341,9 @@ test.describe('Visual styles', () => {
     );
     await page.goto('/');
 
-    await expect(page.getByRole('heading', { name: 'No services in this catalog yet' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'No services in this catalog yet' })
+    ).toBeVisible();
     await expect(page.getByRole('button', { name: 'Clear filters' })).toHaveCount(0);
   });
 
@@ -369,7 +405,9 @@ test.describe('Visual styles', () => {
     });
     expect(results).toHaveLength(72);
   });
-  test('applies the saved composition to a real Swagger fixture and missing-parameter state', async ({ page }) => {
+  test('applies the saved composition to a real Swagger fixture and missing-parameter state', async ({
+    page,
+  }) => {
     await page.addInitScript((key) => localStorage.setItem(key, 'matrix'), STYLE_KEY);
 
     await page.route(/^https:\/\/.*/, (route) => {
@@ -427,9 +465,10 @@ test.describe('Visual styles', () => {
     await waitForCatalogLoad(page);
     await openSettingsModal(page);
 
-    const duration = await page.locator('.settings-animate').first().evaluate((node) =>
-      Number.parseFloat(getComputedStyle(node).animationDuration)
-    );
+    const duration = await page
+      .locator('.settings-animate')
+      .first()
+      .evaluate((node) => Number.parseFloat(getComputedStyle(node).animationDuration));
     expect(duration).toBeLessThanOrEqual(0.001);
   });
 });

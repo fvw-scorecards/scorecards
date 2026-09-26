@@ -34,7 +34,9 @@ test.describe('Stale Service Re-run Journey', () => {
     await waitForCatalogLoad(page);
   });
 
-  test('should identify stale services, filter them, and complete re-run workflow', async ({ page }) => {
+  test('should identify stale services, filter them, and complete re-run workflow', async ({
+    page,
+  }) => {
     // Phase 1: Identify stale service with correct badges
     const staleCard = page.locator('.service-card').filter({ hasText: 'test-repo-stale' });
     await expect(staleCard).toBeVisible();
@@ -63,13 +65,13 @@ test.describe('Stale Service Re-run Journey', () => {
     await mockWorkflowDispatch(page, { status: 204 });
 
     const rerunButton = staleCard.locator('button').filter({ hasText: /re-?run|trigger/i });
-    if (await rerunButton.count() > 0 && await rerunButton.first().isVisible()) {
+    if ((await rerunButton.count()) > 0 && (await rerunButton.first().isVisible())) {
       await rerunButton.first().click({ force: true });
 
       // Verify response (toast or spinner)
       await expect(async () => {
-        const hasToast = await page.locator('.toast').count() > 0;
-        const hasSpinner = await staleCard.locator('.spinning, [class*="spin"]').count() > 0;
+        const hasToast = (await page.locator('.toast').count()) > 0;
+        const hasSpinner = (await staleCard.locator('.spinning, [class*="spin"]').count()) > 0;
         expect(hasToast || hasSpinner).toBe(true);
       }).toPass({ timeout: 5000 });
     }
@@ -82,7 +84,7 @@ test.describe('Stale Service Re-run Journey', () => {
     const staleCard = page.locator('.service-card').filter({ hasText: 'test-repo-stale' });
     const rerunButton = staleCard.locator('button').filter({ hasText: /re-?run|trigger/i });
 
-    if (await rerunButton.count() > 0 && await rerunButton.first().isVisible()) {
+    if ((await rerunButton.count()) > 0 && (await rerunButton.first().isVisible())) {
       await rerunButton.first().click({ force: true });
       await expect(async () => {
         expect(await page.locator('.toast').count()).toBeGreaterThan(0);
@@ -102,7 +104,9 @@ test.describe('Service Modal Complete Exploration', () => {
     await waitForCatalogLoad(page);
   });
 
-  test('should display service overview, navigate all tabs, and close with keyboard', async ({ page }) => {
+  test('should display service overview, navigate all tabs, and close with keyboard', async ({
+    page,
+  }) => {
     await openServiceModal(page, 'test-repo-perfect');
     const modal = page.locator('#service-modal');
 
@@ -114,8 +118,12 @@ test.describe('Service Modal Complete Exploration', () => {
 
     // Phase 2: Check Results tab (default) with categories and indicators
     await expect(modal.locator('.check-category').first()).toBeVisible();
-    expect(await modal.locator('.check-result').filter({ hasText: '✓' }).count()).toBeGreaterThan(0);
-    expect(await modal.locator('.check-result').filter({ hasText: '✗' }).count()).toBeGreaterThan(0);
+    expect(await modal.locator('.check-result').filter({ hasText: '✓' }).count()).toBeGreaterThan(
+      0
+    );
+    expect(await modal.locator('.check-result').filter({ hasText: '✗' }).count()).toBeGreaterThan(
+      0
+    );
     await expect(modal.getByText(/Weight: \d+/).first()).toBeVisible();
     await expect(modal.locator('.category-stats').first()).toContainText(/\d+\/\d+ passed/);
 
@@ -163,13 +171,19 @@ test.describe('Service Modal Complete Exploration', () => {
     await setGitHubPAT(page, mockPAT);
     await mockWorkflowRuns(page, {
       runs: {
-        workflow_runs: [{
-          id: 123456, name: 'CI', status: 'completed', conclusion: 'success',
-          run_number: 42, created_at: '2025-01-01T12:00:00Z',
-          html_url: 'https://github.com/test/repo/actions/runs/123456',
-        }],
+        workflow_runs: [
+          {
+            id: 123456,
+            name: 'CI',
+            status: 'completed',
+            conclusion: 'success',
+            run_number: 42,
+            created_at: '2025-01-01T12:00:00Z',
+            html_url: 'https://github.com/test/repo/actions/runs/123456',
+          },
+        ],
         total_count: 1,
-      }
+      },
     });
 
     await openServiceModal(page, 'test-repo-perfect');
@@ -180,9 +194,7 @@ test.describe('Service Modal Complete Exploration', () => {
   });
 
   test('should support keyboard navigation for service cards and modal tabs', async ({ page }) => {
-    const firstDetailButton = page
-      .getByRole('button', { name: /Open .* details/ })
-      .first();
+    const firstDetailButton = page.getByRole('button', { name: /Open .* details/ }).first();
     await firstDetailButton.focus();
     await page.keyboard.press('Enter');
     await expect(page.locator('#service-modal')).toBeVisible();
@@ -212,7 +224,9 @@ test.describe('Service Modal Complete Exploration', () => {
 // ============================================================================
 
 test.describe('Links Tab Component', () => {
-  test('should render links with descriptions when available, hide when empty', async ({ page }) => {
+  test('should render links with descriptions when available, hide when empty', async ({
+    page,
+  }) => {
     // Mock service with links
     await page.route('**/raw.githubusercontent.com/**/results/**', async (route) => {
       const url = route.request().url();
@@ -227,14 +241,30 @@ test.describe('Links Tab Component', () => {
               name: 'test-repo-stale',
               team: 'platform',
               links: [
-                { name: 'Documentation', url: 'https://docs.example.com', description: 'API docs and guides' },
+                {
+                  name: 'Documentation',
+                  url: 'https://docs.example.com',
+                  description: 'API docs and guides',
+                },
                 { name: 'Status Page', url: 'https://status.example.com' },
               ],
               openapi: null,
             },
-            score: 80, rank: 'gold', checks_hash: 'different_hash',
-            checks_count: 11, installed: true, recent_contributors: [],
-            checks: [{ check_id: '01-readme', name: 'README', status: 'pass', category: 'Documentation', weight: 10 }],
+            score: 80,
+            rank: 'gold',
+            checks_hash: 'different_hash',
+            checks_count: 11,
+            installed: true,
+            recent_contributors: [],
+            checks: [
+              {
+                check_id: '01-readme',
+                name: 'README',
+                status: 'pass',
+                category: 'Documentation',
+                weight: 10,
+              },
+            ],
           }),
         });
       } else {
@@ -255,7 +285,7 @@ test.describe('Links Tab Component', () => {
     const modal = page.locator('#service-modal');
     const linksTab = modal.getByRole('button', { name: 'Links', exact: true });
 
-    if (await linksTab.count() > 0) {
+    if ((await linksTab.count()) > 0) {
       await linksTab.click();
       await page.waitForTimeout(300);
 
@@ -269,7 +299,7 @@ test.describe('Links Tab Component', () => {
 
       // Verify description shown
       const desc = modal.locator('.link-description, .link-content p');
-      if (await desc.count() > 0) {
+      if ((await desc.count()) > 0) {
         await expect(desc.first()).toContainText(/docs|guides/i);
       }
     }
@@ -300,7 +330,7 @@ test.describe('Animation and Spinner States', () => {
     const staleCard = page.locator('.service-card').filter({ hasText: 'test-repo-stale' });
     const rerunButton = staleCard.locator('button').filter({ hasText: /re-?run|trigger/i });
 
-    if (await rerunButton.count() > 0 && await rerunButton.first().isVisible()) {
+    if ((await rerunButton.count()) > 0 && (await rerunButton.first().isVisible())) {
       await rerunButton.first().click({ force: true });
 
       // Wait for operation and verify toast appears (spinner stops)
@@ -311,11 +341,14 @@ test.describe('Animation and Spinner States', () => {
 
     // Test reload button spinner (if visible)
     const reloadButton = page.locator('#reload-data-btn, button[title*="Reload"]');
-    if (await reloadButton.count() > 0 && await reloadButton.first().isVisible()) {
-      await page.route('**/raw.githubusercontent.com/**/registry/all-services.json*', async (route) => {
-        await new Promise(r => setTimeout(r, 300));
-        await route.continue();
-      });
+    if ((await reloadButton.count()) > 0 && (await reloadButton.first().isVisible())) {
+      await page.route(
+        '**/raw.githubusercontent.com/**/registry/all-services.json*',
+        async (route) => {
+          await new Promise((r) => setTimeout(r, 300));
+          await route.continue();
+        }
+      );
       await reloadButton.first().click({ force: true });
       // Just verify no crash
       await expect(page.locator('.services-grid')).toBeVisible();

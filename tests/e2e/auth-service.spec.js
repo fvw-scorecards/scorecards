@@ -133,7 +133,9 @@ test.describe('Auth Service - Token Usage', () => {
       capturedHeaders = route.request().headers();
       await route.fulfill({
         status: 200,
-        body: JSON.stringify({ rate: { limit: 60, remaining: 59, reset: Date.now() / 1000 + 3600 } }),
+        body: JSON.stringify({
+          rate: { limit: 60, remaining: 59, reset: Date.now() / 1000 + 3600 },
+        }),
         headers: { 'Content-Type': 'application/json' },
       });
     });
@@ -185,8 +187,10 @@ test.describe('Auth Service - Workflow Triggers with Auth', () => {
     await waitForCatalogLoad(page);
   });
 
-  test('should enforce auth requirements for workflow triggers throughout session', async ({ page }) => {
-    page.on('dialog', async dialog => await dialog.accept());
+  test('should enforce auth requirements for workflow triggers throughout session', async ({
+    page,
+  }) => {
+    page.on('dialog', async (dialog) => await dialog.accept());
 
     const rerunButton = page.getByRole('button', { name: 'Re-run All Stale' });
 
@@ -269,7 +273,7 @@ test.describe('Auth Service - Network Errors', () => {
     // Timeout - eventually completes
     await page.unroute('**/api.github.com/user');
     await page.route('**/api.github.com/user', async (route) => {
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      await new Promise((resolve) => setTimeout(resolve, 1000));
       await route.fulfill({
         status: 200,
         body: JSON.stringify({ login: 'testuser' }),
@@ -307,7 +311,7 @@ test.describe('Auth Service - Token for Auth Header', () => {
       });
     });
 
-    page.on('dialog', async dialog => await dialog.accept());
+    page.on('dialog', async (dialog) => await dialog.accept());
 
     const rerunButton = page.getByRole('button', { name: 'Re-run All Stale' });
     await rerunButton.click();
@@ -323,7 +327,7 @@ test.describe('Auth Service - Token for Auth Header', () => {
 
   test('should return null when no token is set', async ({ page }) => {
     // Don't set PAT
-    page.on('dialog', async dialog => await dialog.accept());
+    page.on('dialog', async (dialog) => await dialog.accept());
 
     const rerunButton = page.getByRole('button', { name: 'Re-run All Stale' });
     await rerunButton.click();

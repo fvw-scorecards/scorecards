@@ -193,9 +193,7 @@ test.describe('Keyboard Navigation', () => {
       if (isDetailButton) break;
     }
 
-    const firstDetailButton = page
-      .getByRole('button', { name: /Open .* details/ })
-      .first();
+    const firstDetailButton = page.getByRole('button', { name: /Open .* details/ }).first();
     await firstDetailButton.focus();
     await expect(firstDetailButton).toBeFocused();
 
