@@ -183,32 +183,28 @@ test.describe('Keyboard Navigation', () => {
     const searchInput = page.locator('#search-input');
     await searchInput.focus();
 
-    // Tab through to reach a service card
+    // Tab through to reach the first native detail control.
     for (let i = 0; i < 10; i++) {
       await page.keyboard.press('Tab');
       const focused = page.locator(':focus');
-      const isServiceCard = await focused.evaluate((el) => el.classList.contains('service-card'));
-      if (isServiceCard) break;
+      const isDetailButton = await focused.evaluate((el) =>
+        el.classList.contains('service-detail-button')
+      );
+      if (isDetailButton) break;
     }
 
-    // Phase 2: Verify a service card can receive focus
-    const serviceCards = page.locator('.service-card');
-    const firstCard = serviceCards.first();
-    await firstCard.focus();
+    const firstDetailButton = page
+      .getByRole('button', { name: /Open .* details/ })
+      .first();
+    await firstDetailButton.focus();
+    await expect(firstDetailButton).toBeFocused();
 
-    // Verify card is focused
-    await expect(firstCard).toBeFocused();
-
-    // Phase 3: Press Enter to open modal
     await page.keyboard.press('Enter');
     await expect(page.locator('#service-modal')).toBeVisible();
-
-    // Phase 4: Press Escape to close modal
     await page.keyboard.press('Escape');
     await expect(page.locator('#service-modal')).toBeHidden();
 
-    // Phase 5: Focus card again and press Space to open
-    await firstCard.focus();
+    await firstDetailButton.focus();
     await page.keyboard.press('Space');
     await expect(page.locator('#service-modal')).toBeVisible();
 

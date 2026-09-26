@@ -7,7 +7,7 @@
 
 import { memo } from 'react';
 import type { ServiceData, DisplayMode } from '../../types/index.js';
-import { RankBadge, ServiceBadges, ScoreBadge, UtilityBadge, type RankType } from '../ui/Badge.js';
+import { RankBadge, ServiceBadges, ScoreBadge, type RankType } from '../ui/Badge.js';
 
 // Icons as components for cleaner JSX
 function GitHubIcon() {
@@ -100,241 +100,107 @@ export const ServiceCard = memo(function ServiceCard({
 }: ServiceCardProps) {
   const canTrigger = isStale && service.installed;
   const teamName = service.team?.primary;
-  const isListView = variant === 'list';
 
-  const handleCardClick = () => {
-    onCardClick?.(service.org, service.repo);
-  };
-
-  const handleTeamClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (teamName) {
-      onTeamClick?.(teamName);
-    }
-  };
-
-  const handleTriggerClick = async (e: React.MouseEvent<HTMLButtonElement>) => {
-    e.stopPropagation();
+  const handleTriggerClick = async () => {
     await onTriggerWorkflow?.(service.org, service.repo);
   };
 
-  const handleGitHubClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-  };
-
-  const handlePRClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      handleCardClick();
-    }
-  };
-
-  // List view: 7-column grid for perfect vertical alignment
-  if (isListView) {
-    return (
-      <div
-        className={`service-card rank-${service.rank} service-card--list`}
-        onClick={handleCardClick}
-        role="button"
-        tabIndex={0}
-        onKeyDown={handleKeyDown}
-      >
-        {/* Column 1: Name & Org */}
-        <div className="service-info">
-          <div className="service-name">{service.name}</div>
-          <div className="service-org">{service.org}/{service.repo}</div>
-        </div>
-
-        {/* Column 2: Rank */}
-        <RankBadge rank={service.rank as RankType} />
-
-        {/* Column 3: Badges */}
-        <div className="service-badges-cell">
-          <ServiceBadges
-            hasApi={service.has_api}
-            isStale={isStale}
-            isInstalled={service.installed}
-          />
-        </div>
-
-        {/* Column 4: Icons */}
-        <div className="service-icons">
-          {canTrigger && (
-            <button
-              className="trigger-btn trigger-btn-icon"
-              onClick={handleTriggerClick}
-              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.stopPropagation(); } }}
-              title="Re-run scorecard workflow"
-            >
-              <RefreshIcon />
-            </button>
-          )}
-          <a
-            href={`https://github.com/${service.org}/${service.repo}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="github-icon-link"
-            onClick={handleGitHubClick}
-            title="View on GitHub"
-          >
-            <GitHubIcon />
-          </a>
-          {!service.installed && service.installation_pr && (
-            <a
-              href={service.installation_pr.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`pr-icon-link pr-icon-${service.installation_pr.state.toLowerCase()}`}
-              onClick={handlePRClick}
-              title={`PR #${service.installation_pr.number}`}
-            >
-              <PRIcon />
-            </a>
-          )}
-        </div>
-
-        {/* Column 5: Score */}
-        <div className="score-badge-cell">
-          <ScoreBadge score={service.score} />
-        </div>
-
-        {/* Column 6: Team (always render placeholder for alignment) */}
-        {teamName ? (
-          <div className="service-team">
-            <span
-              className="service-team-link"
-              onClick={handleTeamClick}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  handleTeamClick(e as unknown as React.MouseEvent);
-                }
-              }}
-            >
-              <TeamIcon />
-              {teamName}
-            </span>
-          </div>
-        ) : (
-          <div className="service-team-empty" />
-        )}
-
-        {/* Column 7: Last Updated */}
-        <div className="service-meta">
-          <div>Last updated: {formatDate(service.last_updated)}</div>
-        </div>
-      </div>
-    );
-  }
-
-  // Grid view: Original vertical card layout
   return (
-    <div
-      className={`service-card rank-${service.rank}`}
-      onClick={handleCardClick}
-      role="button"
-      tabIndex={0}
-      onKeyDown={handleKeyDown}
+    <article
+      className={`service-card rank-${service.rank}${variant === 'list' ? ' service-card--list' : ''}`}
+      data-rank={service.rank}
     >
-      <div className="service-header">
-        <div>
-          <div className="service-title-wrapper">
-            <div className="service-name">{service.name}</div>
-            <ServiceBadges
-              hasApi={service.has_api}
-              isStale={isStale}
-              isInstalled={false}
-            />
-          </div>
-          <div className="service-org">
-            {service.org}/{service.repo}
-          </div>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          {canTrigger && (
-            <button
-              className="trigger-btn trigger-btn-icon"
-              onClick={handleTriggerClick}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.stopPropagation();
-                }
-              }}
-              title="Re-run scorecard workflow"
-            >
-              <RefreshIcon />
-            </button>
-          )}
+      <div className="service-info" data-label="Service">
+        <button
+          type="button"
+          className="service-detail-button"
+          aria-label={`Open ${service.name} details`}
+          onClick={() => onCardClick?.(service.org, service.repo)}
+        >
+          <span className="service-name">{service.name}</span>
+          <span className="service-org">{service.org}/{service.repo}</span>
+        </button>
+      </div>
+
+      <div className="service-rank-cell" data-label="Rank">
+        <RankBadge rank={service.rank as RankType} />
+      </div>
+
+      <div className="service-badges-cell" data-label="Status">
+        <ServiceBadges
+          hasApi={service.has_api}
+          isStale={isStale}
+          isInstalled={service.installed}
+        />
+      </div>
+
+      <div className="service-icons" data-label="Actions">
+        {canTrigger && (
+          <button
+            type="button"
+            className="trigger-btn trigger-btn-icon"
+            onClick={handleTriggerClick}
+            title="Re-run scorecard workflow"
+            aria-label="Re-run scorecard workflow"
+          >
+            <RefreshIcon />
+          </button>
+        )}
+        <a
+          href={`https://github.com/${service.org}/${service.repo}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="github-icon-link"
+          title="View on GitHub"
+          aria-label="View on GitHub"
+        >
+          <GitHubIcon />
+        </a>
+        {!service.installed && service.installation_pr && (
           <a
-            href={`https://github.com/${service.org}/${service.repo}`}
+            href={service.installation_pr.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="github-icon-link"
-            onClick={handleGitHubClick}
-            title="View on GitHub"
+            className={`pr-icon-link pr-icon-${service.installation_pr.state.toLowerCase()}`}
+            title={`${service.installation_pr.state === 'OPEN' ? 'Open' : 'Closed'} installation PR #${service.installation_pr.number}`}
+            aria-label={`${service.installation_pr.state === 'OPEN' ? 'Open' : 'Closed'} installation PR #${service.installation_pr.number}`}
           >
-            <GitHubIcon />
+            <PRIcon />
           </a>
-          {!service.installed && service.installation_pr && (
-            <a
-              href={service.installation_pr.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`pr-icon-link pr-icon-${service.installation_pr.state.toLowerCase()}`}
-              onClick={handlePRClick}
-              title={`${service.installation_pr.state === 'OPEN' ? 'Open' : 'Closed'} installation PR #${service.installation_pr.number}`}
-            >
-              <PRIcon />
-            </a>
-          )}
-          <ScoreBadge score={service.score} />
-        </div>
-      </div>
-      <div className="service-status-row">
-        <RankBadge rank={service.rank as RankType} />
-        {teamName ? (
-          <div className="service-team">
-            <span
-              className="service-team-link"
-              onClick={handleTeamClick}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  handleTeamClick(e as unknown as React.MouseEvent);
-                }
-              }}
-            >
-              <TeamIcon />
-              {teamName}
-            </span>
-          </div>
-        ) : (
-          <div className="service-team-empty" />
         )}
       </div>
-      <div className="service-meta">
-        <div className="service-meta-left">
-          <div>Last updated: {formatDate(service.last_updated)}</div>
-          {service.installation_pr?.updated_at && (
-            <div
-              className="pr-status-timestamp"
-              title={`PR status last fetched at ${new Date(service.installation_pr.updated_at).toLocaleString()}`}
-            >
-              PR status: {formatRelativeTime(service.installation_pr.updated_at)}
-            </div>
-          )}
-        </div>
-        {service.installed && <UtilityBadge type="installed" />}
+
+      <div className="service-metric-cell" data-label="Score">
+        <ScoreBadge score={service.score} />
       </div>
-    </div>
+
+      <div className="service-team-cell" data-label="Team">
+        {teamName ? (
+          <button
+            type="button"
+            className="service-team-link"
+            onClick={() => onTeamClick?.(teamName)}
+          >
+            <TeamIcon />
+            {teamName}
+          </button>
+        ) : (
+          <span className="service-value-empty">—</span>
+        )}
+      </div>
+
+      <div className="service-meta" data-label="Last updated">
+        <span>{formatDate(service.last_updated)}</span>
+        {service.installation_pr?.updated_at && (
+          <span
+            className="pr-status-timestamp"
+            title={`PR status last fetched at ${new Date(service.installation_pr.updated_at).toLocaleString()}`}
+          >
+            PR {formatRelativeTime(service.installation_pr.updated_at)}
+          </span>
+        )}
+      </div>
+    </article>
   );
 });
 
@@ -343,38 +209,86 @@ export const ServiceCard = memo(function ServiceCard({
  */
 interface ServiceGridProps {
   services: ServiceData[];
+  totalCount?: number;
+  loading?: boolean;
+  error?: string | null;
   checksHash?: string | null;
   variant?: DisplayMode;
   isServiceStale?: (service: ServiceData, checksHash: string | null) => boolean;
   onCardClick?: (org: string, repo: string) => void;
   onTeamClick?: (teamName: string) => void;
   onTriggerWorkflow?: (org: string, repo: string) => Promise<boolean | undefined> | void;
+  onClearFilters?: () => void;
 }
 
 export function ServiceGrid({
   services,
+  totalCount = services.length,
+  loading = false,
+  error = null,
   checksHash = null,
   variant = 'grid',
   isServiceStale,
   onCardClick,
   onTeamClick,
   onTriggerWorkflow,
+  onClearFilters,
 }: ServiceGridProps) {
-  // Note: ServiceGrid renders INTO a container that already has 'services-grid' class
-  // We use a ref and add --list class via useEffect to the parent container
-  // Grid/list mode is now managed by ServiceGridContainer via className
-  // No DOM manipulation needed - React handles styling
+  if (loading) {
+    return (
+      <div className="catalog-state catalog-state--loading" role="status">
+        <h3>Loading services</h3>
+        <p>Reading the latest catalog data…</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="catalog-state catalog-state--error" role="alert">
+        <h3>Could not load services</h3>
+        <p>{error}</p>
+      </div>
+    );
+  }
 
   if (services.length === 0) {
+    const isEmptyCatalog = totalCount === 0;
     return (
-      <div className="empty-state">
-        <h3>No services match your criteria</h3>
+      <div className="catalog-state empty-state">
+        <h3>
+          {isEmptyCatalog
+            ? 'No services in this catalog yet'
+            : 'No services match your filters'}
+        </h3>
+        <p>
+          {isEmptyCatalog
+            ? 'Add services to start monitoring quality across your catalog.'
+            : 'Adjust your search or clear filters to see the full catalog.'}
+        </p>
+        {!isEmptyCatalog && onClearFilters && (
+          <button type="button" className="btn-secondary" onClick={onClearFilters}>
+            Clear filters
+          </button>
+        )}
       </div>
     );
   }
 
   return (
-    <div style={{ display: 'contents' }}>
+    <>
+      <p className="matrix-adaptation-note">
+        On smaller screens, each matrix row becomes a labeled card while keeping every comparison field.
+      </p>
+      <div className="service-comparison-header" aria-hidden="true">
+        <span>Service</span>
+        <span>Rank</span>
+        <span>Status</span>
+        <span>Actions</span>
+        <span>Score</span>
+        <span>Team</span>
+        <span>Updated</span>
+      </div>
       {services.map((service) => {
         const isStale = isServiceStale?.(service, checksHash) ?? false;
         return (
@@ -389,6 +303,6 @@ export function ServiceGrid({
           />
         );
       })}
-    </div>
+    </>
   );
 }

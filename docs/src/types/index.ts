@@ -191,6 +191,7 @@ export interface ServicesState {
   all: ServiceData[];
   filtered: ServiceData[];
   loading: boolean;
+  error: string | null;
 }
 
 export interface TeamsState {

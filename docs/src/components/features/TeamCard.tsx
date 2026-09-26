@@ -53,7 +53,7 @@ interface TeamStatProps {
 
 function TeamStat({ value, label, warning = false }: TeamStatProps) {
   return (
-    <div className={`team-stat${warning ? ' warning' : ''}`}>
+    <div className={`team-stat${warning ? ' warning' : ''}`} data-label={label}>
       <span className="team-stat-value">{value}</span>
       <span className="team-stat-label">{label}</span>
     </div>
@@ -119,18 +119,19 @@ export const TeamCard = memo(function TeamCard({ team, variant = 'grid', onCardC
         }
       }}
     >
-      <div className="team-card-header">
+      <div className="team-card-header" data-label="Team">
         <h3 className="team-card-name">{team.name}</h3>
         {team.slack_channel && (
           <span className="team-slack">{team.slack_channel}</span>
         )}
+        {team.description && (
+          <p className="team-card-description">{team.description}</p>
+        )}
       </div>
 
-      <RankBadge rank={dominantRank} />
-
-      {team.description && (
-        <p className="team-card-description">{team.description}</p>
-      )}
+      <div className="team-rank-cell" data-label="Rank">
+        <RankBadge rank={dominantRank} />
+      </div>
 
       <div className="team-card-stats">
         <TeamStat value={Math.round(averageScore)} label="Avg Score" />
@@ -153,30 +154,55 @@ export const TeamCard = memo(function TeamCard({ team, variant = 'grid', onCardC
  */
 interface TeamGridProps {
   teams: TeamData[];
+  totalCount?: number;
   variant?: DisplayMode;
   onCardClick?: (teamName: string) => void;
-  emptyMessage?: string;
+  onClearFilters?: () => void;
 }
 
 export function TeamGrid({
   teams,
+  totalCount = teams.length,
   variant = 'grid',
   onCardClick,
-  emptyMessage = 'No teams found',
+  onClearFilters,
 }: TeamGridProps) {
-  // Grid/list mode is now managed by TeamGridContainer via className
-  // No DOM manipulation needed - React handles styling
-
   if (teams.length === 0) {
+    const isEmptyCatalog = totalCount === 0;
     return (
-      <div className="empty-state">
-        <h3>{emptyMessage}</h3>
+      <div className="catalog-state empty-state">
+        <h3>
+          {isEmptyCatalog
+            ? 'No teams in this catalog yet'
+            : 'No teams match your filters'}
+        </h3>
+        <p>
+          {isEmptyCatalog
+            ? 'Teams appear when catalog services declare team ownership.'
+            : 'Adjust your search or clear filters to see all teams.'}
+        </p>
+        {!isEmptyCatalog && onClearFilters && (
+          <button type="button" className="btn-secondary" onClick={onClearFilters}>
+            Clear filters
+          </button>
+        )}
       </div>
     );
   }
 
   return (
-    <div style={{ display: 'contents' }}>
+    <>
+      <p className="matrix-adaptation-note">
+        On smaller screens, each matrix row becomes a labeled card while keeping every comparison field.
+      </p>
+      <div className="team-comparison-header" aria-hidden="true">
+        <span>Team</span>
+        <span>Rank</span>
+        <span>Average</span>
+        <span>Services</span>
+        <span>Installed</span>
+        <span>Stale</span>
+      </div>
       {teams.map((team) => (
         <TeamCard
           key={team.id ?? team.name}
@@ -185,6 +211,6 @@ export function TeamGrid({
           onCardClick={onCardClick}
         />
       ))}
-    </div>
+    </>
   );
 }

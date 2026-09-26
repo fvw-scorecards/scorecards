@@ -31,6 +31,11 @@ export function ServiceGridContainer() {
   const services = useAppStore(selectServicesFiltered);
   const checksHash = useAppStore(selectChecksHash);
   const displayMode = useAppStore(selectDisplayMode);
+  const totalCount = useAppStore((state) => state.services.all.length);
+  const loading = useAppStore((state) => state.services.loading);
+  const error = useAppStore((state) => state.services.error);
+  const clearFilters = useAppStore((state) => state.clearFilters);
+  const clearCheckFilters = useAppStore((state) => state.clearCheckFilters);
 
   const handleCardClick = useCallback((org: string, repo: string) => {
     window.showServiceDetail?.(org, repo);
@@ -44,6 +49,11 @@ export function ServiceGridContainer() {
     return triggerServiceWorkflow(org, repo);
   }, []);
 
+  const handleClearFilters = useCallback(() => {
+    clearFilters();
+    clearCheckFilters();
+  }, [clearFilters, clearCheckFilters]);
+
   return (
     <section
       id="services-grid"
@@ -51,6 +61,10 @@ export function ServiceGridContainer() {
     >
       <ServiceGrid
         services={services}
+        totalCount={totalCount}
+        loading={loading}
+        error={error}
+        onClearFilters={handleClearFilters}
         checksHash={checksHash}
         variant={displayMode}
         isServiceStale={checkServiceStale}

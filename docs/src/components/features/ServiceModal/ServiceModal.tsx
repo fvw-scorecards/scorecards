@@ -28,6 +28,7 @@ import {
 } from '../../../api/github.js';
 import { fetchWithHybridAuth } from '../../../api/registry.js';
 import { useAppStore } from '../../../stores/appStore.js';
+import { getToken } from '../../../services/auth.js';
 
 // Types for service results data
 interface OpenAPIConfig {
@@ -239,6 +240,15 @@ export function ServiceModal({ isOpen, onClose, org, repo }: ServiceModalProps) 
   // Handle triggering workflow
   const handleTriggerWorkflow = useCallback(async () => {
     if (!org || !repo) {
+      return;
+    }
+
+    if (!getToken()) {
+      setWorkflowFeedback({
+        message: 'GitHub token required to trigger workflows',
+        type: 'warning',
+      });
+      await triggerScorecardWorkflow(org, repo);
       return;
     }
 

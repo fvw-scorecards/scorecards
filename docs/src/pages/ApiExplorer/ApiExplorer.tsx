@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from './hooks/useSearchParams';
 import { useSwaggerUI } from './hooks/useSwaggerUI';
 import { useTheme } from '../../hooks/useTheme';
+import { useVisualStyle } from '../../hooks/useVisualStyle';
 import styles from './ApiExplorer.module.css';
 
 interface ServiceData {
@@ -33,6 +34,7 @@ function MoonIcon() {
 export function ApiExplorer() {
   const { org, repo, catalogOwner } = useSearchParams();
   const { theme, toggleTheme } = useTheme();
+  useVisualStyle();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [serviceData, setServiceData] = useState<ServiceData | null>(null);
@@ -75,8 +77,9 @@ export function ApiExplorer() {
     loadServiceData();
   }, [org, repo, loadServiceData]);
 
-  const title = serviceData?.service.name || `${org}/${repo}`;
-  const subtitle = `${org}/${repo} - OpenAPI Specification`;
+  const servicePath = org && repo ? `${org}/${repo}` : null;
+  const title = serviceData?.service.name || servicePath || 'API Explorer';
+  const subtitle = servicePath ? `${servicePath} - OpenAPI Specification` : 'OpenAPI Specification';
 
   return (
     <>

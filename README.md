@@ -40,6 +40,7 @@ The installer supports only a new or explicitly adopted empty `scorecards` repos
 
 - **Dual-view dashboard** - Switch between Services and Teams views
 - **Dark mode** - Full theme support with OS preference detection
+- **Selectable visual systems** - Choose Refined catalog, Quality console, or Signal matrix in Settings without changing catalog data or operations
 - **Real-time Actions widget** - Monitor GitHub Actions workflow runs live
 - **Advanced filtering** - Include/exclude by rank, API presence, staleness, or specific checks
 - **Service detail modals** - View check results, API specs, workflows, and contributors

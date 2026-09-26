@@ -15,6 +15,7 @@ import {
   type ToastType,
 } from './components/ui/index.js';
 import { useActionsWidget } from './hooks/useWorkflowPolling.js';
+import { useVisualStyle } from './hooks/useVisualStyle.js';
 import { initializeApp } from './app-init.js';
 
 // Toast queue for messages before React mounts
@@ -29,6 +30,7 @@ function getPendingToasts() {
 function AppContent() {
   const { toasts, showToast, dismissToast } = useToast();
   const { filterCounts } = useActionsWidget();
+  useVisualStyle();
   const actionsBadgeCount = filterCounts.in_progress + filterCounts.queued;
 
   // Initialize app on mount

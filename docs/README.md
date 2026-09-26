@@ -49,6 +49,7 @@ docs/
     │   └── accessor.ts     # Store access utilities
     ├── hooks/              # Custom React hooks
     │   ├── useTheme.ts
+    │   ├── useVisualStyle.ts
     │   ├── useDebounce.ts
     │   └── useWorkflowPolling.ts
     ├── api/                # API clients

@@ -197,14 +197,18 @@ describe('TeamGrid', () => {
     expect(screen.getByText('Team Gamma')).toBeInTheDocument();
   });
 
-  it('renders empty state when no teams', () => {
-    render(<TeamGrid teams={[]} />);
-    expect(screen.getByText('No teams found')).toBeInTheDocument();
+  it('distinguishes a genuinely empty team catalog', () => {
+    render(<TeamGrid teams={[]} totalCount={0} />);
+    expect(screen.getByText('No teams in this catalog yet')).toBeInTheDocument();
   });
 
-  it('renders custom empty message', () => {
-    render(<TeamGrid teams={[]} emptyMessage="No matching teams" />);
-    expect(screen.getByText('No matching teams')).toBeInTheDocument();
+  it('offers to clear filters when teams exist but none match', () => {
+    const onClearFilters = jest.fn();
+    render(<TeamGrid teams={[]} totalCount={2} onClearFilters={onClearFilters} />);
+
+    expect(screen.getByText('No teams match your filters')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+    expect(onClearFilters).toHaveBeenCalledTimes(1);
   });
 
   it('passes onCardClick to child cards', () => {

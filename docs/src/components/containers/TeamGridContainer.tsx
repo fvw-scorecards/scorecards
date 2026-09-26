@@ -18,10 +18,18 @@ import { useAppStore, selectTeamsFiltered, selectDisplayMode } from '../../store
 export function TeamGridContainer() {
   const teams = useAppStore(selectTeamsFiltered);
   const displayMode = useAppStore(selectDisplayMode);
+  const totalCount = useAppStore((state) => state.teams.all.length);
+  const updateTeamsState = useAppStore((state) => state.updateTeamsState);
+  const filterAndSortTeams = useAppStore((state) => state.filterAndSortTeams);
 
   const handleCardClick = useCallback((teamName: string) => {
     window.showTeamDetail?.(teamName);
   }, []);
+
+  const handleClearFilters = useCallback(() => {
+    updateTeamsState({ search: '', activeFilters: new Map() });
+    filterAndSortTeams();
+  }, [updateTeamsState, filterAndSortTeams]);
 
   return (
     <section
@@ -30,9 +38,11 @@ export function TeamGridContainer() {
     >
       <TeamGrid
         teams={teams}
+        totalCount={totalCount}
+        onClearFilters={handleClearFilters}
         variant={displayMode}
         onCardClick={handleCardClick}
-        emptyMessage="No teams found"
+
       />
     </section>
   );

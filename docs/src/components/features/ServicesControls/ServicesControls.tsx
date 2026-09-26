@@ -3,7 +3,7 @@
  * Handles search, sort, refresh, and bulk trigger actions for services view
  */
 
-import { useState, type ChangeEvent } from 'react';
+import { useEffect, useState, type ChangeEvent } from 'react';
 import { useAppStore } from '../../../stores/appStore';
 import { useDebounce } from '../../../hooks/useDebounce';
 import { useButtonState } from '../../../hooks/useButtonState';
@@ -24,6 +24,10 @@ export function ServicesControls() {
 
   const [searchValue, setSearchValue] = useState(filters.search);
   const [isRefreshing, setIsRefreshing] = useState(false);
+
+  useEffect(() => {
+    setSearchValue(filters.search);
+  }, [filters.search]);
 
   // Button states for bulk operations
   const bulkStaleButton = useButtonState();

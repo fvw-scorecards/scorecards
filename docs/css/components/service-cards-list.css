@@ -96,13 +96,13 @@
 /* ==============================================
    COLUMN 5: Score Badge
    ============================================== */
-.service-card--list .score-badge-cell {
+.service-card--list .service-metric-cell {
     grid-column: 5;
     display: flex;
     justify-content: center;
 }
 
-.service-card--list .score-badge-cell .score-badge {
+.service-card--list .service-metric-cell .score-badge {
     font-size: var(--text-lg);
     padding: var(--space-1) var(--space-2);
 }
@@ -187,7 +187,7 @@
 
     .service-card--list > .rank-badge { grid-column: 2; }
     .service-card--list .service-icons { grid-column: 3; }
-    .service-card--list .score-badge-cell { grid-column: 4; }
+    .service-card--list .service-metric-cell { grid-column: 4; }
     .service-card--list .service-team { grid-column: 5; }
     .service-card--list .service-team-empty { grid-column: 5; }
 }
@@ -202,7 +202,7 @@
 
     .service-card--list .service-info { grid-column: 1; grid-row: 1; }
     .service-card--list > .rank-badge { grid-column: 2; grid-row: 1; }
-    .service-card--list .score-badge-cell { grid-column: 3; grid-row: 1; }
+    .service-card--list .service-metric-cell { grid-column: 3; grid-row: 1; }
     .service-card--list .service-team { grid-column: 1 / -1; grid-row: 2; }
     .service-card--list .service-team-empty { grid-column: 1 / -1; grid-row: 2; }
 
@@ -221,7 +221,7 @@
 
     .service-card--list .service-info { grid-column: 1; grid-row: 1; }
     .service-card--list > .rank-badge { grid-column: 1; grid-row: 2; justify-self: start; }
-    .service-card--list .score-badge-cell { grid-column: 1; grid-row: 3; justify-self: start; }
+    .service-card--list .service-metric-cell { grid-column: 1; grid-row: 3; justify-self: start; }
     .service-card--list .service-team { grid-column: 1; grid-row: 4; }
     .service-card--list .service-team-empty { grid-column: 1; grid-row: 4; }
 }

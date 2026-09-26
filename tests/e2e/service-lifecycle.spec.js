@@ -180,21 +180,22 @@ test.describe('Service Modal Complete Exploration', () => {
   });
 
   test('should support keyboard navigation for service cards and modal tabs', async ({ page }) => {
-    // Focus and open with Enter
-    const firstCard = page.locator('.service-card').first();
-    await firstCard.focus();
+    const firstDetailButton = page
+      .getByRole('button', { name: /Open .* details/ })
+      .first();
+    await firstDetailButton.focus();
     await page.keyboard.press('Enter');
     await expect(page.locator('#service-modal')).toBeVisible();
     await closeServiceModal(page);
 
-    // Focus and open with Space
-    await firstCard.focus();
+    await firstDetailButton.focus();
     await page.keyboard.press('Space');
     await expect(page.locator('#service-modal')).toBeVisible();
 
-    // Verify tabs are present and clickable
+    // Verify tabs are present and clickable after async detail content settles.
     const modal = page.locator('#service-modal');
     const tabs = modal.locator('.tab-btn');
+    await expect(tabs.first()).toBeVisible();
     expect(await tabs.count()).toBeGreaterThan(1);
 
     // Click second tab to verify tab switching works

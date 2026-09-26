@@ -42,7 +42,7 @@ test.describe('Workflow Triggers', () => {
     await closeSettingsModal(page);
 
     // Find a service card with trigger button (stale services have trigger buttons)
-    const triggerButton = page.locator('.trigger-btn').first();
+    const triggerButton = page.locator('.service-card .trigger-btn-icon').first();
 
     // If trigger button exists, click it
     if (await triggerButton.isVisible({ timeout: 2000 }).catch(() => false)) {
@@ -99,8 +99,9 @@ test.describe('Workflow Triggers', () => {
     const runButton = page.locator('#service-modal button:has-text("Run Scorecard")');
     if (await runButton.isVisible({ timeout: 2000 }).catch(() => false)) {
       await runButton.click();
-      // Verify action was triggered
-      await expect(page.locator('.toast')).toBeVisible({ timeout: 5000 });
+      await expect(page.locator('#service-modal').getByRole('status')).toContainText(
+        /triggered successfully/i
+      );
     }
 
     await closeServiceModal(page);

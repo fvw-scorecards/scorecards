@@ -15,6 +15,8 @@ import {
 } from '../../../stores/appStore.js';
 import { setToken, clearToken, validateToken } from '../../../services/auth.js';
 import type { RateLimitInfo } from '../../../types/index.js';
+import { VISUAL_STYLE_OPTIONS, type VisualStyle } from '../../../config/constants.js';
+import { useVisualStyle } from '../../../hooks/useVisualStyle.js';
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -147,6 +149,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
   const setAuth = useAppStore((state) => state.setAuth);
   const setRateLimitStore = useAppStore((state) => state.setRateLimit);
   const setAuthUser = useAppStore((state) => state.setAuthUser);
+  const { visualStyle, setVisualStyle, resetVisualStyle } = useVisualStyle();
 
   // Local state
   const [inputValue, setInputValue] = useState('');
@@ -159,6 +162,20 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
 
   const showToast = (message: string, type: ToastMessage['type']) => {
     setToast({ message, type });
+  };
+
+  const handleVisualStyleChange = (style: VisualStyle) => {
+    if (!setVisualStyle(style)) {
+      showToast('Style changed for this session, but browser storage is unavailable.', 'warning');
+    }
+  };
+
+  const handleVisualStyleReset = () => {
+    if (resetVisualStyle()) {
+      showToast('Visual style reset to Refined catalog.', 'info');
+    } else {
+      showToast('Style reset for this session, but browser storage is unavailable.', 'warning');
+    }
   };
 
   // Define fetchRateLimit before useEffects that depend on it
@@ -325,7 +342,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
             </div>
             <div className="settings-header-text">
               <h2 ref={headingRef} tabIndex={-1}>Settings</h2>
-              <p>Configure GitHub authentication</p>
+              <p>Configure interface and GitHub authentication</p>
             </div>
           </div>
 
@@ -384,6 +401,40 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
 
           {/* ZONE 3: Configuration Section */}
           <div className="settings-config">
+            <fieldset className="settings-visual-style settings-animate settings-animate-3">
+              <legend>Visual style</legend>
+              <div className="settings-visual-style-heading">
+                <p>Choose a layout. Data, filters, and actions stay the same.</p>
+                <button
+                  type="button"
+                  className="settings-style-reset"
+                  onClick={handleVisualStyleReset}
+                >
+                  Reset visual style
+                </button>
+              </div>
+              <div className="settings-style-options">
+                {VISUAL_STYLE_OPTIONS.map((option) => (
+                  <label
+                    className={`settings-style-option ${visualStyle === option.id ? 'settings-style-option--selected' : ''}`}
+                    key={option.id}
+                  >
+                    <input
+                      type="radio"
+                      name="visual-style"
+                      value={option.id}
+                      checked={visualStyle === option.id}
+                      onChange={() => handleVisualStyleChange(option.id)}
+                    />
+                    <span>
+                      <strong>{option.name}</strong>
+                      <small>{option.description}</small>
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
             {/* Collapsible Help Accordion */}
             <div className="settings-animate settings-animate-3">
               <button

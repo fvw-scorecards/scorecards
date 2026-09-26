@@ -75,10 +75,19 @@ describe('ServiceCard', () => {
     const service = createMockService({ org: 'click-org', repo: 'click-repo' });
     render(<ServiceCard service={service} onCardClick={mockOnClick} />);
 
-    const card = screen.getByRole('button', { name: /click-org\/click-repo/ });
-    fireEvent.click(card);
+    const detailButton = screen.getByRole('button', { name: 'Open Test Service details' });
+    fireEvent.click(detailButton);
 
     expect(mockOnClick).toHaveBeenCalledWith('click-org', 'click-repo');
+  });
+
+  it('uses an explicit detail button instead of making the whole card interactive', () => {
+    render(<ServiceCard service={createMockService()} onCardClick={jest.fn()} />);
+
+    expect(
+      screen.getByRole('button', { name: 'Open Test Service details', exact: true })
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /View on GitHub/ })).toBeInTheDocument();
   });
 
   it('calls onTeamClick when team is clicked', () => {
@@ -106,15 +115,11 @@ describe('ServiceCard', () => {
     expect(mockOnTeamClick).toHaveBeenCalledWith('Team Beta');
   });
 
-  it('supports keyboard navigation', () => {
-    const mockOnClick = jest.fn();
-    const service = createMockService();
-    render(<ServiceCard service={service} onCardClick={mockOnClick} />);
+  it('uses a native button for keyboard activation', () => {
+    render(<ServiceCard service={createMockService()} onCardClick={jest.fn()} />);
 
-    const card = screen.getByRole('button', { name: /Test Service/ });
-    fireEvent.keyDown(card, { key: 'Enter' });
-
-    expect(mockOnClick).toHaveBeenCalledWith('test-org', 'test-repo');
+    const detailButton = screen.getByRole('button', { name: 'Open Test Service details' });
+    expect(detailButton.tagName).toBe('BUTTON');
   });
 
 
@@ -160,9 +165,29 @@ describe('ServiceGrid', () => {
     expect(screen.getByText('Service C')).toBeInTheDocument();
   });
 
-  it('renders empty state when no services', () => {
-    render(<ServiceGrid services={[]} />);
-    expect(screen.getByText('No services match your criteria')).toBeInTheDocument();
+  it('distinguishes a genuinely empty catalog', () => {
+    render(<ServiceGrid services={[]} totalCount={0} />);
+    expect(screen.getByText('No services in this catalog yet')).toBeInTheDocument();
+    expect(screen.getByText(/Add services to start monitoring quality/)).toBeInTheDocument();
+  });
+
+  it('offers to clear filters when services exist but none match', () => {
+    const onClearFilters = jest.fn();
+    render(<ServiceGrid services={[]} totalCount={3} onClearFilters={onClearFilters} />);
+
+    expect(screen.getByText('No services match your filters')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }));
+    expect(onClearFilters).toHaveBeenCalledTimes(1);
+  });
+
+  it('renders loading and error states distinctly', () => {
+    const { rerender } = render(<ServiceGrid services={[]} totalCount={0} loading />);
+    expect(screen.getByRole('status')).toHaveTextContent('Loading services');
+
+    rerender(
+      <ServiceGrid services={[]} totalCount={0} error="Catalog unavailable" />
+    );
+    expect(screen.getByRole('alert')).toHaveTextContent('Catalog unavailable');
   });
 
   it('passes callbacks to child cards', () => {
@@ -170,8 +195,8 @@ describe('ServiceGrid', () => {
     const services = [createMockService({ name: 'Clickable', org: 'click', repo: 'me' })];
     render(<ServiceGrid services={services} onCardClick={mockOnCardClick} />);
 
-    const card = screen.getByRole('button', { name: /Clickable/ });
-    fireEvent.click(card);
+    const detailButton = screen.getByRole('button', { name: 'Open Clickable details' });
+    fireEvent.click(detailButton);
 
     expect(mockOnCardClick).toHaveBeenCalledWith('click', 'me');
   });

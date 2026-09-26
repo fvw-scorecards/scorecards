@@ -3,7 +3,7 @@
  * Handles search, sort, refresh, and team management actions for teams view
  */
 
-import { useState, type ChangeEvent } from 'react';
+import { useEffect, useState, type ChangeEvent } from 'react';
 import { useAppStore } from '../../../stores/appStore';
 import { useDebounce } from '../../../hooks/useDebounce';
 
@@ -14,6 +14,10 @@ export function TeamsControls() {
 
   const [searchValue, setSearchValue] = useState(teams.search);
   const [isRefreshing, setIsRefreshing] = useState(false);
+
+  useEffect(() => {
+    setSearchValue(teams.search);
+  }, [teams.search]);
 
   useDebounce(
     () => {

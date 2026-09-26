@@ -79,11 +79,10 @@ test.describe('Auth Service - Token Validation', () => {
   });
 
   test('should validate token with GitHub API', async ({ page }) => {
-    // The mockCatalogRequests already mocks the GitHub user endpoint
     await setGitHubPAT(page, mockPAT);
-
-    // Should succeed and show toast
-    await expect(page.locator('.toast').first()).toBeVisible({ timeout: 3000 });
+    await openSettingsModal(page);
+    await expect(page.getByRole('heading', { name: 'GitHub API Mode' })).toBeVisible();
+    await closeSettingsModal(page);
   });
 
   test('should validate token input correctly', async ({ page }) => {

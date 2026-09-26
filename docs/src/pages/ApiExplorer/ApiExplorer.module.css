@@ -424,3 +424,58 @@ body {
 :global([data-theme="dark"] .swagger-ui .authorization__btn svg) {
     fill: var(--color-text-muted);
 }
+
+/* The Explorer follows the catalog composition saved in Settings. */
+:global(html[data-visual-style="console"]) .header {
+    padding-block: var(--space-3);
+    border-bottom-width: 2px;
+    border-radius: 0;
+    background: var(--color-surface-secondary);
+}
+
+:global(html[data-visual-style="console"]) .headerTitle h1,
+:global(html[data-visual-style="console"] .swagger-ui .opblock-summary-method) {
+    font-family: var(--font-family-mono);
+}
+
+:global(html[data-visual-style="console"] .swagger-ui .opblock),
+:global(html[data-visual-style="console"] .swagger-ui .scheme-container) {
+    border-radius: var(--radius-sm);
+    box-shadow: none;
+}
+
+:global(html[data-visual-style="matrix"]) .header {
+    padding-block: var(--space-3);
+    border-bottom: 3px solid var(--color-text);
+    background: var(--color-surface);
+}
+
+:global(html[data-visual-style="matrix"] .swagger-ui .opblock) {
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+:global(html[data-visual-style="matrix"] .swagger-ui .opblock + .opblock) {
+    border-top: 0;
+}
+
+:global(html[data-visual-style="matrix"] .swagger-ui .opblock-summary) {
+    min-height: 3rem;
+}
+
+:global(html[data-visual-style="matrix"] .swagger-ui .opblock-tag) {
+    border-bottom: 2px solid var(--color-text);
+    font-family: var(--font-family-mono);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :global(*),
+    :global(*::before),
+    :global(*::after) {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

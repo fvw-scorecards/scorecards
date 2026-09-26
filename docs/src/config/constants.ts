@@ -50,8 +50,35 @@ export const REMEDIATION_DISCOVERY = {
 export const STORAGE_KEYS = {
   WIDGET_POLL_INTERVAL: 'widget_poll_interval',
   SERVICE_WORKFLOW_POLL_INTERVAL: 'service_workflow_poll_interval',
-  THEME: 'scorecards_theme',
+  THEME: 'theme',
+  VISUAL_STYLE: 'scorecards_visual_style',
 } as const;
+
+export const VISUAL_STYLES = ['refined', 'console', 'matrix'] as const;
+export type VisualStyle = (typeof VISUAL_STYLES)[number];
+export const DEFAULT_VISUAL_STYLE: VisualStyle = 'refined';
+
+export const VISUAL_STYLE_OPTIONS: ReadonlyArray<{
+  id: VisualStyle;
+  name: string;
+  description: string;
+}> = [
+  {
+    id: 'refined',
+    name: 'Refined catalog',
+    description: 'Familiar cards with quieter surfaces and a compact summary.',
+  },
+  {
+    id: 'console',
+    name: 'Quality console',
+    description: 'Dense comparison rows optimized for monitoring and exploration.',
+  },
+  {
+    id: 'matrix',
+    name: 'Signal matrix',
+    description: 'A column-based quality map that adapts to labeled rows on mobile.',
+  },
+] as const;
 
 // Rank Definitions
 export const RANKS: readonly RankName[] = ['platinum', 'gold', 'silver', 'bronze'];

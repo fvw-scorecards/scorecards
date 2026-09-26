@@ -25,6 +25,7 @@ export interface ServicesState {
   all: ServiceData[];
   filtered: ServiceData[];
   loading: boolean;
+  error: string | null;
 }
 
 export interface TeamsState {
@@ -116,6 +117,7 @@ export interface AppState {
   setServices: (services: ServiceData[]) => void;
   setFilteredServices: (services: ServiceData[]) => void;
   setServicesLoading: (loading: boolean) => void;
+  setServicesError: (error: string | null) => void;
   filterAndSortServices: () => void;
 
   // Teams actions
@@ -193,7 +195,8 @@ const initialState = {
   services: {
     all: [],
     filtered: [],
-    loading: false,
+    loading: true,
+    error: null,
   } as ServicesState,
   teams: {
     all: [],
@@ -353,6 +356,11 @@ export const useAppStore = create<AppState>((set, get) => ({
       services: { ...state.services, loading },
     })),
 
+
+  setServicesError: (error) =>
+    set((state) => ({
+      services: { ...state.services, error },
+    })),
   filterAndSortServices: () => {
     const state = get();
     const { all } = state.services;

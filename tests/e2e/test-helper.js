@@ -197,7 +197,7 @@ export async function openSettingsModal(page) {
   await page.getByRole('button', { name: 'Settings' }).click();
   await page.waitForSelector('#settings-modal', { state: 'visible' });
   await page.locator('#settings-modal').evaluate(async (modal) => {
-    await Promise.all(
+    await Promise.allSettled(
       modal.getAnimations({ subtree: true }).map((animation) => animation.finished)
     );
   });

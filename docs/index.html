@@ -10,13 +10,26 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <script>
-        // Apply theme immediately to prevent flash
+        // Apply preferences before paint; storage may be unavailable in private contexts.
         (function() {
-            const THEME_KEY = 'theme';
-            const savedTheme = localStorage.getItem(THEME_KEY);
+            const validStyles = ['refined', 'console', 'matrix'];
             const osPrefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-            const theme = savedTheme || (osPrefersDark ? 'dark' : 'light');
+            let theme = osPrefersDark ? 'dark' : 'light';
+            let visualStyle = 'refined';
+            try {
+                const savedTheme = localStorage.getItem('theme');
+                const savedStyle = localStorage.getItem('scorecards_visual_style');
+                if (savedTheme === 'light' || savedTheme === 'dark') {
+                    theme = savedTheme;
+                }
+                if (validStyles.includes(savedStyle)) {
+                    visualStyle = savedStyle;
+                }
+            } catch {
+                // Defaults remain usable when persistence is blocked.
+            }
             document.documentElement.setAttribute('data-theme', theme);
+            document.documentElement.setAttribute('data-visual-style', visualStyle);
         })();
     </script>
     <link rel="stylesheet" href="css/main.css">

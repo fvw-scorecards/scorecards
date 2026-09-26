@@ -57,3 +57,6 @@
 @import 'utilities/animations.css';
 @import 'utilities/responsive.css';
 @import 'utilities/helpers.css';
+
+/* Selectable catalog compositions - must override component responsive rules */
+@import 'features/visual-styles.css';

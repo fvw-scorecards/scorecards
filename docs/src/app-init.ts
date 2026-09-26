@@ -152,6 +152,9 @@ export function filterAndRenderServices(): void {
  * Pure function - no DOM manipulation, button state managed by caller
  */
 export async function refreshData(): Promise<{ success: boolean; usedAPI: boolean }> {
+  const serviceActions = useAppStore.getState();
+  serviceActions.setServicesLoading(true);
+  serviceActions.setServicesError(null);
   try {
     showToastGlobal('Refreshing service data...', 'info');
 
@@ -191,12 +194,17 @@ export async function refreshData(): Promise<{ success: boolean; usedAPI: boolea
 
     return { success: true, usedAPI };
   } catch (error) {
+    useAppStore.getState().setServicesError(
+      `Unable to refresh services: ${error instanceof Error ? error.message : String(error)}`
+    );
     console.error('Error refreshing data:', error);
     showToastGlobal(
       `Failed to refresh data: ${error instanceof Error ? error.message : String(error)}`,
       'error'
     );
     return { success: false, usedAPI: false };
+  } finally {
+    useAppStore.getState().setServicesLoading(false);
   }
 }
 
@@ -204,6 +212,9 @@ export async function refreshData(): Promise<{ success: boolean; usedAPI: boolea
  * Initialize application on page load
  */
 export async function initializeApp(): Promise<void> {
+  const serviceActions = useAppStore.getState();
+  serviceActions.setServicesLoading(true);
+  serviceActions.setServicesError(null);
   try {
     // Theme is now managed by React (useTheme hook)
     // The flash prevention script in index.html handles initial theme
@@ -227,7 +238,11 @@ export async function initializeApp(): Promise<void> {
 
     // Stats are now automatically updated by React (ServicesStatsSection component)
   } catch (error) {
+    useAppStore.getState().setServicesError(
+      `Unable to load services: ${error instanceof Error ? error.message : String(error)}`
+    );
     console.error('Error loading services:', error);
-    // Error state is now handled by React components
+  } finally {
+    useAppStore.getState().setServicesLoading(false);
   }
 }
