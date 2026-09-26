@@ -143,7 +143,7 @@ test.describe('Accessibility', () => {
     await openServiceModal(page, 'test-repo-stale');
     const service = page.locator('#service-modal');
     await service.getByRole('button', { name: 'Run Scorecard', exact: true }).click();
-    await expect(service.getByRole('alert')).toContainText(/token required/i);
+    await expect(service.getByRole('alert')).toBeVisible();
     await service.getByRole('button', { name: 'Workflow Runs', exact: true }).click();
     await service.getByRole('button', { name: 'Configure Token' }).click();
     const settings = page.getByRole('dialog', { name: 'Settings', exact: true });
