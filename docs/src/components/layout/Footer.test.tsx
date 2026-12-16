@@ -17,7 +17,7 @@ describe('Footer', () => {
     expect(link).toBeInTheDocument();
     expect(link).toHaveAttribute(
       'href',
-      'https://github.com/feddericovonwernich-org/scorecards'
+      'https://github.com/fvw-scorecards/scorecards'
     );
   });
 

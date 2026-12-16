@@ -293,7 +293,7 @@ run_documented_bootstrap_from() {
         PAGES_MODE=missing \
         GIT_CONFIG_COUNT=2 \
         GIT_CONFIG_KEY_0="url.file://$SOURCE_REPO.insteadOf" \
-        GIT_CONFIG_VALUE_0='https://github.com/feddericovonwernich/scorecards.git' \
+        GIT_CONFIG_VALUE_0='https://github.com/fvw-scorecards/scorecards.git' \
         GIT_CONFIG_KEY_1="url.file://$TARGET_REMOTE.insteadOf" \
         GIT_CONFIG_VALUE_1='https://github.com/acme/scorecards.git' \
         bash -c "$bootstrap"

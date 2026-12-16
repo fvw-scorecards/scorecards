@@ -100,7 +100,7 @@ Use the maintained [workflow template](../examples/scorecard-workflow-template.y
 ```yaml
 - name: Run Scorecards
   id: scorecard
-  uses: feddericovonwernich-org/scorecards/action@main
+  uses: fvw-scorecards/scorecards/action@main
   with:
     github-token: ${{ secrets.GITHUB_TOKEN }}
 

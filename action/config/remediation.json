@@ -9,7 +9,7 @@
   "cpu_max": "1",
   "runtime_image": "ghcr.io/feddericovonwernich/scorecards-remediation-runtime@sha256:c10e8e81b6425dc110afd62aab554a898e7f2634efe4d94f44b54673df39f091",
   "targets": {
-    "feddericovonwernich/test-repo-minimal": {
+    "fvw-scorecards/test-repo-minimal": {
       "check_ids": ["09-scorecard-badge"],
       "actors": ["feddericovonwernich"],
       "publisher_login": "feddericovonwernich",

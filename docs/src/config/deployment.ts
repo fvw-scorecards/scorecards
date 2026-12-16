@@ -27,14 +27,14 @@ export function detectRepoOwner(): string {
     if (hostname === 'localhost' || hostname === '127.0.0.1' || hostname.startsWith('192.168.')) {
       return (
         (window as Window & { SCORECARD_REPO_OWNER?: string }).SCORECARD_REPO_OWNER ||
-        'feddericovonwernich'
+        'fvw-scorecards'
       );
     }
     // GitHub Pages: owner.github.io
-    return hostname.split('.')[0] || 'feddericovonwernich';
+    return hostname.split('.')[0] || 'fvw-scorecards';
   }
 
-  return 'feddericovonwernich';
+  return 'fvw-scorecards';
 }
 
 export const DEPLOYMENT: DeploymentConfig = {

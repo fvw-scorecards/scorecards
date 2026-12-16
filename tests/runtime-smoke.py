@@ -33,7 +33,7 @@ with tempfile.TemporaryDirectory(
         '--mount', f'type=bind,src={root}/checks,dst=/checks,readonly',
         '--mount', f'type=bind,src={root}/action/lib,dst=/action/lib,readonly',
         '--env', 'SCORECARD_REPO_PATH=/workspace',
-        '--env', 'SCORECARDS_REPO=feddericovonwernich/scorecards',
+        '--env', 'SCORECARDS_REPO=fvw-scorecards/scorecards',
         '--env', 'SERVICE_REPOSITORY=local/runtime-probe',
     ]
 
