@@ -2,7 +2,7 @@
 FROM node:20.20.2-bookworm@sha256:8f693eaa7e0a8e71560c9a82b55fd54c2ae920a2ba5d2cde28bac7d1c01c9ba5 AS node
 FROM ubuntu:22.04@sha256:b8b6ee6aa931ecd9d0d952abc34dc0e5f7c6a30c6bb71b079fe399fde0329c02
 
-LABEL org.opencontainers.image.source="https://github.com/feddericovonwernich/scorecards"
+LABEL org.opencontainers.image.source="https://github.com/fvw-scorecards/scorecards"
 
 # Avoid interactive prompts during package installation
 ENV DEBIAN_FRONTEND=noninteractive

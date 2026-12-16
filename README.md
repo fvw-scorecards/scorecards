@@ -24,7 +24,7 @@ export SCORECARDS_SINGLE_WRITER=true
   trap 'status=$?; rm -rf "$SOURCE_DIR"; exit "$status"' EXIT
   git -C "$SOURCE_DIR" init
   git -C "$SOURCE_DIR" fetch \
-    https://github.com/feddericovonwernich/scorecards.git "$SCORECARDS_RELEASE_SHA"
+    https://github.com/fvw-scorecards/scorecards.git "$SCORECARDS_RELEASE_SHA"
   git -C "$SOURCE_DIR" checkout --detach FETCH_HEAD
   SCORECARDS_SOURCE_SHA="$SCORECARDS_RELEASE_SHA" bash "$SOURCE_DIR/scripts/install.sh"
 )

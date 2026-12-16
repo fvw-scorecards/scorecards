@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Move the canonical repository to `fvw-scorecards/scorecards`: workflow defaults, installer source and template substitution, runtime-image publishing, remediation policy target, Pages URLs and owner fallbacks now use the new organization. The pinned remediation runtime digest stays on the existing public `ghcr.io/feddericovonwernich` image until the first publish under the organization.
+
 ### Fixed
 
 - Use ephemeral same-repository credentials for catalog UI/checks-hash publication and explicit pinned Pages artifact deployment; preserve domain files and document the coordinated legacy-source transition and rollback.
@@ -79,5 +83,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Minimal permission requirements documented
 - Secure token storage via GitHub Secrets
 
-[unreleased]: https://github.com/feddericovonwernich-org/scorecards/compare/v1.0.0...HEAD
-[1.0.0]: https://github.com/feddericovonwernich-org/scorecards/releases/tag/v1.0.0
+[unreleased]: https://github.com/fvw-scorecards/scorecards/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/fvw-scorecards/scorecards/releases/tag/v1.0.0

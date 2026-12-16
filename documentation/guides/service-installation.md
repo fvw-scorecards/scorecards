@@ -161,7 +161,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Run Scorecards (PR Check)
-        uses: feddericovonwernich-org/scorecards/action@main
+        uses: fvw-scorecards/scorecards/action@main
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           # Don't set scorecards-repo to avoid committing on PRs
@@ -176,7 +176,7 @@ Access scorecard results in subsequent workflow steps:
 ```yaml
 - name: Run Scorecards
   id: scorecard
-  uses: feddericovonwernich-org/scorecards/action@main
+  uses: fvw-scorecards/scorecards/action@main
   with:
     github-token: ${{ secrets.GITHUB_TOKEN }}
 

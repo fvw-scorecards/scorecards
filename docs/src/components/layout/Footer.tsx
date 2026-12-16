@@ -84,7 +84,7 @@ export interface FooterProps {
  * Footer Component
  */
 export function Footer({
-  docsUrl = 'https://github.com/feddericovonwernich-org/scorecards',
+  docsUrl = 'https://github.com/fvw-scorecards/scorecards',
 }: FooterProps) {
   return (
     <>
