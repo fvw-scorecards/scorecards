@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Pin the Playwright E2E job to `ubuntu-24.04`; Playwright does not yet support Chromium on the `ubuntu-latest` 26.04 image.
 - Use ephemeral same-repository credentials for catalog UI/checks-hash publication and explicit pinned Pages artifact deployment; preserve domain files and document the coordinated legacy-source transition and rollback.
 - Restrict installation targets to new or explicitly adopted empty `scorecards` repositories; see the [installation contract](documentation/guides/platform-installation.md) for publication and deployment safeguards.
 - Preserve pending deployment polling, bind the installer payload to its executing checkout, and document protected release pins and source-versus-installed commit provenance.
