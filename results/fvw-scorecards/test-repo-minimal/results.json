@@ -9,7 +9,7 @@
         "platform"
       ],
       "source": "codeowners",
-      "last_discovered": "2026-12-20T04:41:09Z"
+      "last_discovered": "2026-12-21T05:10:57Z"
     },
     "links": [],
     "openapi": null
@@ -25,7 +25,7 @@
       "reason": "Test exclusion - verifying check exclusion feature"
     }
   ],
-  "timestamp": "2026-12-20T04:42:50Z",
+  "timestamp": "2026-12-21T05:12:32Z",
   "checks_hash": "119f9cf9e608314410ba5cd46b95dc0d670354dbd9d079707b4bd9f09da21cba",
   "checks_count": 13,
   "installed": true,
@@ -193,7 +193,7 @@
     "service_sha": "16258680384d4667f45c7a9640b1741604361ebf",
     "suite_repository": "fvw-scorecards/scorecards",
     "suite_sha": "573a4f55749fb8749de82b0c02af05168d8ff344",
-    "run_id": "50581983592",
+    "run_id": "50733218738",
     "run_attempt": 1
   }
 }
